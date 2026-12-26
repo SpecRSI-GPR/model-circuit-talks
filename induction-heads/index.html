@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light">
+<title>只靠猜下一个词，怎么学会计算？ · CircuitRSI</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#141d32;--muted:#546076;--gray:#69748a;--line:#dce2ed;--paper:#f8fafe;--accent:#2856eb;--deep:#1b43c6;--tint:#e6edff;--sky:#b1c8ff;--tone:38,88,242;--unit:min(1vw,1.76vh);--regular:clamp(1rem,1.43*var(--unit),1.6rem);--sm:clamp(.89rem,1.13*var(--unit),1.3rem);--pad:clamp(28px,5.5vw,116px);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--title:clamp(2.05rem,3.45*var(--unit),4.6rem);--big:clamp(2.4rem,4.25*var(--unit),5.5rem)}
+body.warm{--accent:#e14a1c;--deep:#be3812;--tint:#ffe9dc;--sky:#ffc49c;--tone:235,81,21;--ink:#211e23;--muted:#605d62;--gray:#6e696a;--paper:#fcfbf9;--line:#e7e1dc}
+html,body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:var(--paper);text-rendering:optimizeLegibility}
+button,select{color:inherit;font:inherit;cursor:pointer}
+button{padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:.55em;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+svg{display:block}svg.icon{height:1.2em;width:1.2em;flex:none}
+a{color:var(--accent)}em{font-style:normal;color:var(--accent)}
+p,h1,h2,h3,h4,figure,ol,ul{margin:0}
+strong,b{font-weight:650}
+::selection{color:#fff;background:var(--accent)}
+#app{max-width:2280px;height:100vh;height:100dvh;min-height:470px;margin:auto;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+header,footer{margin:0 var(--pad);flex:none;display:flex;align-items:center;justify-content:space-between;gap:1.25vw}
+header{height:clamp(66px,10vh,108px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;letter-spacing:-.036em;font-size:clamp(1.22rem,1.63vw,1.85rem);font-weight:720;gap:.46em;font-family:Arial,Helvetica,sans-serif}
+.logo svg{width:1.58em;height:1.58em}
+nav{display:flex;align-items:stretch;gap:clamp(12px,2.2vw,45px);height:100%;font-size:var(--sm)}
+nav button{position:relative;font-weight:500;color:var(--muted)}
+nav button[aria-current],nav button:hover{color:var(--accent)}
+nav button[aria-current]{font-weight:650}
+nav button[aria-current]:after{content:"";height:3px;border-radius:4px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent)}
+.tools{display:flex;align-items:center;gap:10px;font-weight:550;font-size:var(--sm)}
+.ghost,.square,.solid{border:1px solid var(--line);border-radius:.68em;background:rgba(255,255,255,.75);padding:.59em .96em;min-height:2.65em}
+.square{width:2.7em;padding:0}
+.ghost:hover:enabled,.square:hover:enabled{color:var(--accent);border-color:currentColor;background:var(--tint)}
+.solid{color:white;background:var(--accent);border-color:var(--accent);font-weight:600}
+.solid:hover:enabled{background:var(--deep);border-color:var(--deep)}
+.warm .solid,.warm .choice[aria-pressed=true],.warm .switch button[aria-pressed=true]{background:#cd4017;border-color:#cd4017}
+.warm .solid:hover:enabled{background:#b13714}
+main{flex:1;position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+section{min-height:100%;padding:clamp(14px,2.9vh,49px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3.2vh,48px);font-size:var(--regular);animation:show .25s ease-out}
+@keyframes show{from{opacity:.6}to{opacity:1}}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@keyframes signal{to{stroke-dashoffset:-40}}
+[hidden]{display:none!important}
+section.cover{display:grid;grid-template-columns:43% 57%;position:relative;align-items:center;gap:0;padding-top:2vh;padding-bottom:2vh;overflow:hidden}
+.cover-copy{position:relative;z-index:1;pointer-events:none}.cover-copy>*{pointer-events:auto}
+.eyebrow{display:flex;align-items:center;gap:.8em;font-size:var(--sm);font-weight:620;color:var(--accent);letter-spacing:.055em}
+.eyebrow:before{content:"";width:1.95em;height:2px;background:currentColor}
+h1{font-size:clamp(3.3rem,5.95*var(--unit),8rem);line-height:1.15;letter-spacing:-.047em;font-weight:760;margin:.32em 0 .31em}
+.warm h1{font-size:clamp(2.62rem,4.88*var(--unit),6.8rem);line-height:1.24;letter-spacing:-.05em}
+h1 span{display:block;color:var(--accent)}
+.cover .lead{font-size:clamp(1.1rem,1.57*var(--unit),2rem);line-height:1.82;color:var(--muted);max-width:21em;text-wrap:pretty}
+.start{margin-top:clamp(25px,4.2vh,52px);display:flex;gap:1.6em;align-items:center}
+.start .solid{padding:.8em 1.55em;font-size:max(1rem,.94em);border-radius:.6em}.start .icon{width:.96em}
+.art{position:relative;align-self:center;width:110%;margin-left:-4%;isolation:isolate;pointer-events:none}
+.art:before{content:"";position:absolute;inset:-15% -7%;background-image:radial-gradient(rgba(var(--tone),.22) .85px,transparent .95px);background-size:16px 16px;mask-image:radial-gradient(ellipse at 52% 50%,#000 10%,transparent 70%);z-index:-1}
+.art svg{width:100%;height:auto;max-height:72vh;overflow:visible}
+footer{border-top:1px solid var(--line);height:clamp(64px,10.6vh,115px);font-size:var(--sm);font-weight:500}
+.pagecount,.pagination,.keyhint{display:flex;align-items:center;gap:1.05em}
+.pagecount{font:500 1em var(--mono);color:var(--gray)}.pagecount strong{color:var(--accent);font-size:1.2em}
+#track{display:flex;gap:4px;width:clamp(100px,13vw,245px)}
+#track button{height:2.6em;flex:1}
+#track button:after{width:100%;border-radius:4px;height:4px;content:"";background:var(--line)}
+#track button.done:after,#track button:hover:after{background:var(--accent)}
+.pagination{gap:.65em}.pagination button{padding:.57em 1.4em}
+.keyhint{color:var(--gray);gap:.5em;font-size:.94em;margin-right:1.25em}
+#chapters{display:none}
+h2{font-size:var(--title);line-height:1.28;letter-spacing:-.035em;font-weight:710;text-wrap:balance}
+h3{font-size:clamp(1.4rem,2.08*var(--unit),2.65rem);line-height:1.42;letter-spacing:-.02em;text-wrap:balance}
+p{line-height:1.75;text-wrap:pretty}
+.sub{margin-top:.5em;color:var(--muted);line-height:1.63;max-width:64em}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.duo.wider{grid-template-columns:1.27fr 1fr}.duo.narrow{grid-template-columns:.83fr 1.17fr}
+.focus{color:var(--accent)}
+.detail{display:flex;flex-direction:column;gap:1em;align-items:flex-start}
+.detail p{color:var(--muted)}
+.kicker{font-size:var(--sm);font-weight:620;letter-spacing:.035em;color:var(--deep)}
+.hint{font-size:var(--sm);line-height:1.6;color:var(--gray)}
+.panel{position:relative;background:white;border-radius:1.1em;border:1px solid var(--line);padding:clamp(19px,2.1*var(--unit),46px);box-shadow:0 10px 35px rgba(35,50,87,.035)}
+.switch{background:rgba(100,112,134,.085);border-radius:.74em;padding:4px;display:flex;width:fit-content;flex-wrap:wrap;gap:2px;font-size:max(1rem,.89em);align-self:flex-start;max-width:100%}
+.switch button,.choice{min-height:2.6em;padding:.5em .95em;border-radius:.56em;font-weight:550;color:var(--muted)}
+.switch button[aria-pressed=true],.choice[aria-pressed=true]{background:var(--accent);color:white}
+.switch button:hover:not([aria-pressed=true]),.choice:hover:not([aria-pressed=true]){color:var(--deep);background:white}
+.rule{padding:1em 0;border-top:1px solid var(--line)}
+.rule:last-child{padding-bottom:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{font-size:var(--big);line-height:1.08;color:var(--accent);font-weight:690;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.demo{display:flex;align-items:center;justify-content:center;gap:1em;flex-direction:column}
+.demoline{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.highlight{border-left:3px solid var(--accent);padding-left:1em;font-size:.95em;line-height:1.62;color:var(--muted)}
+.source{font-size:clamp(.82rem,.97*var(--unit),1.1rem);color:var(--gray);line-height:1.62}
+.chart{display:flex;flex-direction:column;gap:1.12em}
+.barlabel{display:flex;justify-content:space-between;gap:8px;font-size:.93em;align-items:baseline;margin-bottom:.5em}
+.barlabel b{font-feature-settings:'tnum';font-size:1.16em}
+.bartrack{width:100%;height:clamp(14px,2.7vh,32px);border-radius:.2em;background:linear-gradient(90deg,transparent calc(100% - 1px),#e2e4ec 0) 0 0/20% 100%,#f2f4f8;overflow:hidden}
+.bartrack i{display:block;height:100%;background:#95a2ba;border-radius:inherit;transition:width .36s ease-out}
+.bar.strong .bartrack i{background:var(--accent)}
+.bar.strong .barlabel{color:var(--deep);font-weight:650}
+.bar.ref .bartrack i{background:var(--ink)}
+.legend{font-size:var(--sm);color:var(--gray);line-height:1.6}
+.take{display:grid;grid-template-columns:1fr 1.2fr;gap:6%;align-items:center}
+.take h2{font-size:calc(var(--title)*1.13);line-height:1.36}
+.take .lead{margin-top:1em;color:var(--muted)}
+.take .rule h3{font-size:1.14em;margin-bottom:.24em}.take .rule p{font-size:.98em;color:var(--muted)}
+.take .rule:first-child{border:0;padding-top:0}
+.bib{border-top:1px solid var(--line);padding-top:1em;font-size:var(--sm);line-height:1.66;color:var(--gray)}.bib b{color:var(--muted)}
+dialog{width:min(38rem,calc(100% - 32px));max-height:90dvh;padding:0;border:0;border-radius:20px;background:white;color:var(--ink);box-shadow:0 20px 100px #11193240}dialog::backdrop{background:#0d18254a;backdrop-filter:blur(5px)}
+.dlghead{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 28px;background:white;position:sticky;top:0;border-bottom:1px solid var(--line)}
+.dlghead h3{font-size:1.3rem}
+#notesbody{padding:22px 28px 30px;font-size:1.09rem}
+#notesbody p+p{margin-top:1em}
+#notesbody .hint{border-top:1px solid var(--line);padding-top:1em;margin-top:1.5em}
+#notesbody .kicker{margin-bottom:.55em}
+#chapterslist button{padding:14px 28px;display:flex;justify-content:flex-start;gap:1.2em;width:100%;font-size:1.1rem}
+#chapterslist button[aria-current]{background:var(--tint);color:var(--deep)}
+#chapterslist{padding:12px 0}
+@media(min-width:1001px) and (max-height:700px){
+section{padding-block:13px;gap:16px}.panel{padding:20px}.detail{gap:.7em}.chart{gap:.7em}.art svg{max-height:68vh}}
+@media(min-width:901px) and (max-width:1110px){
+:root{--pad:4vw}nav{gap:1.5vw}.tools{gap:5px}.cover .lead{max-width:19em}.switch button{padding:.52em .74em}}
+@media(max-width:900px){
+nav{display:none}#chapters{display:inline-flex}
+:root{--pad:5.2vw;--regular:1.065rem;--title:clamp(1.9rem,4.1vw,2.65rem)}
+header,footer{height:72px}
+section.cover{grid-template-columns:45% 55%}
+h1{font-size:6.3vw}.warm h1{font-size:5.1vw}
+.cover .lead{font-size:1.05rem}
+.duo{gap:4%}.switch button{padding:.55em .7em}
+.take{gap:4%}.take .rule p{font-size:.94em}
+}
+@media(max-width:740px),(max-aspect-ratio:4/5) and (max-width:1100px){
+:root{--pad:5vw;--regular:1.04rem;--sm:.92rem;--title:clamp(1.72rem,6.4vw,2.5rem)}
+#app{min-height:0}
+header,footer{height:auto;padding:12px 0;gap:.25em}
+header{padding-top:max(12px,env(safe-area-inset-top))}
+footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+nav,.keyhint{display:none}#chapters{display:inline-flex}
+.tools{gap:6px;font-size:.86rem}.tools .ghost{padding:.53em .7em}
+.logo{font-size:1.12rem}.logo svg{width:1.42em;height:1.42em}
+section{gap:22px;padding-block:1.8em;justify-content:flex-start}
+section.cover{display:flex;align-items:stretch;justify-content:center;gap:4px;padding-top:3.7vh;padding-bottom:.4vh}
+h1{font-size:clamp(2.95rem,11.4vw,5rem);margin:.32em 0 .27em}
+.warm h1{font-size:clamp(2.37rem,9.75vw,4.45rem)}
+.cover .lead{font-size:1.04rem;max-width:28em;line-height:1.65}.eyebrow{font-size:.86rem}
+.start{margin-top:18px}.start .solid{font-size:.96rem;padding:.69em 1.12em}.art{width:110%;margin:0}.art svg{max-height:40vh}
+#track{width:18vw;gap:3px}.pagecount{gap:8px;font-size:.9rem}.pagination button{padding:.56em 1em}
+.duo,.duo.wider,.duo.narrow,.take{grid-template-columns:1fr;gap:1.5em}
+.detail{gap:.76em}.panel{padding:1.12em}.sub{margin-top:.58em}.chart{gap:1.05em}
+h3{font-size:1.35em}.take h2{font-size:var(--title)}
+.switch{font-size:.935rem}.switch button,.choice{padding:.52em .73em}
+#notesbody{font-size:1.02rem;padding:18px}.dlghead{padding:16px 18px}
+}
+@media(max-width:380px){.tools .ghost span{display:none}.tools .ghost{width:2.65em;padding:0}#track{width:14vw}.pagination button{padding:.5em .8em}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:901px) and (max-height:700px){.source{font-size:.78rem}.detail{gap:.58em}h2{font-size:clamp(1.7rem,3.3*var(--unit),2.6rem)}}
+@media(min-width:740px) and (max-height:620px){:root{--regular:1rem}header,footer{height:55px}.sub{margin-top:.31em}.panel{padding:15px}.detail{gap:.6em}section{padding-block:13px;gap:12px}.chart{gap:.65em}.rule{padding:.62em 0}.art svg{max-height:65vh}}
+.lookup{display:flex;flex-direction:column;gap:1.35em;align-items:center}
+.lookup .hint{align-self:flex-start}
+.tape{display:grid;grid-template-columns:repeat(7,1fr);gap:.4em;width:100%;position:relative;margin:2.48em 0 .72em}
+.word{font:600 clamp(1.3rem,2.48*var(--unit),3rem) var(--mono);display:grid;place-items:center;background:#f4f2f1;border-radius:.4em;position:relative;aspect-ratio:1/1.13;border:1px solid #ebe6e2;box-shadow:0 4px 0 #e4dedb}
+.word.lit,.bit[aria-pressed=true]{background:var(--tint);border-color:var(--sky);color:var(--deep);box-shadow:0 4px 0 var(--sky)}
+.word.hit{background:var(--accent);border-color:var(--deep);color:white;box-shadow:0 4px 0 var(--deep)}
+.tag{font:600 .55em var(--mono);position:absolute;bottom:calc(100% + .72em);background:#fff;border:1px solid #dfd8d3;padding:.35em .48em;border-radius:.45em;color:var(--muted);white-space:nowrap}
+.tag:after{content:"";position:absolute;height:.72em;top:100%;left:50%;width:1px;background:currentColor}
+.lit .tag,.hit .tag{border-color:var(--accent);color:var(--deep)}
+.chain{display:flex;align-items:center;gap:.5em;justify-content:center}
+.node{font-size:clamp(1.18rem,2*var(--unit),2.8rem);font-weight:650;font-family:var(--mono);display:grid;place-items:center;width:2.2em;height:2.2em;background:#fff;border:1px solid var(--line);border-radius:.42em;box-shadow:0 4px #e4dedb}
+.node.hot{background:var(--accent);border-color:var(--accent);color:white;box-shadow:0 4px var(--deep)}
+.connector{width:clamp(24px,3.4vw,72px);height:2px;background:var(--accent);position:relative}
+.connector:after{content:"";display:block;width:8px;height:8px;position:absolute;right:0;top:-4px;border-right:2px solid var(--accent);border-top:2px solid var(--accent);transform:rotate(45deg)}
+.dataline{font-size:1.42em;font-weight:600;letter-spacing:-.035em;white-space:nowrap}
+.gates{display:flex;gap:.85em;flex-direction:column}
+.gates .demoline{justify-content:center;gap:2em}
+.bit{font:610 1.25em var(--mono);padding:.56em .82em;border-radius:.45em;border:1px solid var(--line);background:#f6f4f3;box-shadow:0 4px 0 #e4dedb;gap:.48em}
+.bit:active{transform:translateY(2px)}.bit b{font-size:1.34em}
+.formula{display:flex;align-items:center;justify-content:space-between;font-size:1.04em;padding-top:.82em;border-top:1px solid var(--line);gap:8px}
+.formula code{font-family:var(--mono);font-size:1.16em;color:var(--deep);font-weight:620;white-space:nowrap}
+.gates .hint{text-align:center}
+.exp{display:grid;grid-template-columns:1.12fr 1fr 1fr;align-items:center;row-gap:0}
+.exp>*{padding:.92em .46em;min-width:0;text-align:center;line-height:1.52}
+.exp>*:nth-child(3n+1){text-align:left}
+.exp>*:nth-child(n+4){border-top:1px solid var(--line)}
+.exp div{font-size:.9em;color:var(--muted)}
+.exp b{font-size:1.15em;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.exp .focus{font-size:1.36em}
+.exp small{font-weight:450;font-size:.85em;color:var(--gray)}
+#condition{min-height:6em}
+#modelchoose{display:grid;position:relative;width:100%;max-width:22em}
+#modelchoose select{appearance:none;font-size:.94em;font-weight:580;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:.64em;width:100%;padding:.73em 2.36em .73em 1em}
+#modelchoose:after{content:"";display:block;width:.47em;height:.47em;border-right:2px solid var(--deep);border-bottom:2px solid var(--deep);transform:rotate(45deg);position:absolute;right:1.1em;top:40%;pointer-events:none}
+#probeStats{color:var(--muted)}
+@media(min-width:741px) and (max-width:1050px){
+.exp b{font-size:.98em}.exp>*{padding-inline:.21em}.tag{font-size:.6em}.tape{gap:.28em}.dataline{font-size:1.16em}.formula{font-size:.92em}}
+@media(max-width:740px),(max-aspect-ratio:4/5) and (max-width:1100px){
+.word{font-size:clamp(1.24rem,5vw,2.1rem)}.tag{font-size:.62em}.tape{gap:.25em;margin-top:2.1em}.lookup{gap:1em}.chain{gap:.36em}.dataline{font-size:1.22em}
+.exp{font-size:clamp(.86rem,3.35vw,1.12rem);grid-template-columns:1fr 1.1fr 1fr}.exp>*{padding:.92em .12em}.exp b{font-size:1.04em}.exp .focus{font-size:1.18em}.formula{font-size:.9em}.bit{font-size:1.03em}
+.gates .demoline{gap:1em}.node{font-size:1.28em}.gates{gap:1.12em}#condition{min-height:0}}
+.exp{align-items:stretch}.exp>*{display:flex;align-items:center;justify-content:center;flex-direction:column}.exp div br{display:none}.exp>*:nth-child(3n+1){align-items:flex-start}.lookup .switch{align-self:center}
+@media(min-width:741px) and (max-height:780px){.exp>*{padding-block:.68em}}
+@media print{
+@page{size:landscape;margin:10mm}
+*{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body,#app,main{overflow:visible;height:auto;display:block}
+header,footer,.start,dialog,dialog[open]{display:none}
+section,section[hidden]{display:flex!important;min-height:0;height:182mm;page-break-after:always;break-after:page;justify-content:center;gap:5mm;padding:6mm;font-size:13pt}
+section.cover,section.cover[hidden]{display:grid!important;grid-template-columns:43% 57%;gap:0}section:last-child{page-break-after:auto;break-after:auto}
+:root{--unit:10px;--sm:11pt;--regular:13pt}h2{font-size:27pt}.panel{box-shadow:none;padding:5mm}.duo,.take{display:grid}.art svg{max-height:130mm}#track{display:none}
+}
+</style></head>
+<body class="warm">
+<div id="app"><header><button class="logo" aria-label="返回封面" id="home"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="var(--accent)"><path d="M2 12 21 2l19 10-19 10Z"/><path d="M2 17.2 21 27.3l19-10.1v6.2L21 33.6 2 23.4Z" opacity=".7"/><path d="M2 28.4 21 38.5l19-10.1" fill="none" stroke="var(--accent)" stroke-width="3.6" opacity=".45"/></g></svg>CircuitRSI</button><nav aria-label="章节"></nav><div class="tools"><button id="chapters" class="square" aria-label="打开目录"></button><button class="ghost" id="notes" title="查看本页讲稿（N）"></button><button id="full" class="square" title="全屏（F）" aria-label="全屏"></button></div></header>
+<main id="screen"></main>
+<footer><div class="pagecount"><strong id="number"></strong><div id="track"></div><span id="total"></span></div><div class="pagination"><span class="keyhint"></span><button id="prev" class="ghost">上一页</button><button id="next" class="solid">下一页</button></div></footer></div>
+<dialog id="drawer" aria-label="讲稿和目录"><div class="dlghead"><h3 id="dialogtitle">本页讲稿</h3><button id="close" class="square" aria-label="关闭"></button></div><div id="notesbody"></div><div id="chapterslist"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)), mk=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''), pad=n=>String(n).padStart(2,'0');
+const paths={note:'<path d="M12 6c-2-2-6-2.5-10-1v14c4-1.5 8-1 10 1 2-2 6-2.5 10-1V5c-4-1.5-8-1-10 1v14"/>',full:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',small:'<path d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/>',play:'<path d="M5 3.8Q5 1.2 7.6 2.8l13 8q2 1.2 0 2.5l-13 8Q5 23 5 20.1Z" stroke-width="0" fill="currentColor"/>',keys:'<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.2m3.4 0h.2m3.1 0h.2m3.2 0h.2M19 9h.1M5 12.5h.2m3.4 0h.2m3.1 0h.2m3.2 0h.2m3.4 0h.1M8 16h8"/>',close:'<path d="M6 6l12 12M6 18 18 6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'}
+const ico=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';
+const sw=(id,labels,idx=0,label='选择示例')=>'<div class="switch" id="'+id+'" role="group" aria-label="'+label+'">'+labels.map((v,i)=>'<button aria-pressed="'+(i===idx)+'">'+v+'</button>').join('')+'</div>';
+function bind(id,fn,idx=0){const c=all('#'+id+' button');function set(i){c.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));fn(i)}c.forEach((b,i)=>b.onclick=()=>set(i));set(idx);return set}
+const bar=(id,label,v,type='')=>'<div class="bar '+type+'" id="'+id+'"><div class="barlabel"><span>'+label+'</span><b>'+Number(v).toFixed(1)+'%</b></div><div class="bartrack"><i style="width:'+v+'%"></i></div></div>';
+function updateBar(id,v){$('#'+id+' b').textContent=Number(v).toFixed(1)+'%';$('#'+id+' i').style.width=v+'%'}
+const topic=(title,sub)=>'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div>';
+const source=t=>'<div class="source">'+t+'</div>';
+const point=(a,b)=>'<div class="rule"><h3>'+a+'</h3><p>'+b+'</p></div>';
+const pages=[];function page(tab,body,notes,src){pages.push({tab,body,notes,src})}
+function cover(label,title,txt,warm=false){return '<div class="cover-copy"><div class="eyebrow">'+label+'</div><h1>'+title+'</h1><p class="lead">'+txt+'</p><div class="start"><button id="start" class="solid">'+ico('play')+'开始讲解</button></div></div><figure class="art">'+art(warm)+'</figure>'}
+function art(orange){
+const accent=orange?'#ea501d':'#204fed', light=orange?'#ffa76b':'#94bcff',dark=orange?'#8c2209':'#12319f',ink=orange?'#512e21':'#112d67', pale=orange?'#fff0db':'#edf6ff',sub=orange?'#d48a5c':'#6b97db';
+let s='<svg viewBox="0 0 760 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(orange?'两次查找的接力示意图。从 x 找到 a，再从 a 找到 7。':'四组计算规则构成四行八列的电路周期表。')+'"><defs>';
+function grad(id,cols,direction='x1="0" y1="0" x2=".8" y2="1"'){s+='<linearGradient id="'+id+'" '+direction+'>'+cols.map((c,i)=>'<stop offset="'+i/(cols.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>'}
+grad('cap',['#ffffff',pale]);grad('side',[pale,light]);grad('wall',[light,sub]);grad('aTop',[orange?'#ff9b4e':'#739fff',accent]);grad('aWall',[accent,dark]);grad('aSide',[light,accent]);grad('iceTop',['#ffffff',light]);grad('iceWall',[sub,accent]);grad('iceSide',[light,sub]);
+s+='<filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter><radialGradient id="glow"><stop stop-color="'+light+'" stop-opacity=".5"/><stop offset="1" stop-color="'+light+'" stop-opacity="0"/></radialGradient><radialGradient id="mask"><stop offset=".38" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient><mask id="fade"><ellipse cx="378" cy="297" rx="403" ry="283" fill="url(#mask)"/></mask></defs>';
+const add=(tag,attrs,txt='')=>s+='<'+tag+' '+attrs+'>'+txt+'</'+tag+'>';
+const path=(d,color,width=1,extra='')=>add('path','d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra);
+const pt=(x,y,r,c,more='')=>add('circle','cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+more);
+const tx=(x,y,t,sz,c,b=600,atts='')=>add('text','x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+c+'" font-weight="'+b+'" text-anchor="middle" '+atts,t);
+const poly=(a,fill,stroke='none',w=1,extra='')=>add('polygon','points="'+a.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" '+extra)
+let grid='';for(let x=-750;x<=1450;x+=54)grid+='M'+x+' 0l1120 560 M'+x+' 560l1120 -560 ';
+add('ellipse','cx="390" cy="307" rx="365" ry="220" fill="url(#glow)"');
+path(grid,sub,1,'opacity=".36" mask="url(#fade)"');
+function plus(x,y){path('M'+(x-6)+' '+y+'h12m-6 -6v12',sub,1.4)}
+function base(x,y,w,h,H,variant,opacity=1){
+s+='<g opacity="'+opacity+'">';
+const a=[x-w,y],b=[x,y-h],c=[x+w,y],d=[x,y+h],q=[x-w,y+H],r=[x+w,y+H],t=[x,y+h+H];
+let st=variant==='a'?dark:sub;
+const col=(v)=>'url(#'+(variant?variant+v:{Side:'side',Wall:'wall',Top:'cap'}[v])+')';
+poly([a,d,t,q],col('Side'),st,.9);poly([d,c,r,t],col('Wall'),st,.9);poly([a,b,c,d],col('Top'),st,1);
+path('M'+a+'L'+d+'L'+c+' M'+d+'L'+t,'white',1.3,'opacity=".68"');s+='</g>'
+}
+function wire(d,end,far){path(d,'white',8);path(d,accent,4);path(d,'#fff',1.4,'opacity=".9" stroke-dasharray="5 15" style="animation:signal 2s linear infinite"');[end,far].forEach(([x,y])=>{pt(x,y,7,'white','stroke="'+accent+'" stroke-width="3"');pt(x,y,3,accent)})}
+if(!orange){
+let X=44,Y=308,dx=56,dy=28;const xy=(c,r,z=0)=>[X+(c+r)*dx,Y+(r-c)*dy-z];
+const outline=[xy(-.65,-.65),xy(7.65,-.65),xy(7.65,3.65),xy(-.65,3.65)];
+poly(outline,accent,'none',0,'filter="url(#blur)" transform="translate(3,26)" opacity=".23"');
+for(let i of [25,12,0])poly(outline,i===0?'#d6e6ff':'none',sub,1,'transform="translate(0,'+i+')" opacity=".78"');
+for(let p of outline)path('M'+p+'v25',sub,1)
+let groups=['符号','逻辑','时间','空间'];
+for(let i=0;i<4;i++){
+let [x,y]=xy(2*i,-.65,24),b=y-74;
+path('M'+x+' '+(y+24)+'V'+b+'h-19',accent,1.25);pt(x,y+24,3.1,accent);tx(x-49,b+6,groups[i],18,ink,590);
+}
+for(let r=0;r<4;r++)for(let c=7;c>=0;c--){
+const idx=r*8+c, active=[0,4,16,11,22,28].includes(idx),cool=[2,6,9,12,13,15,17,19,20,24,26,31].includes(idx),sym='ssppddff'[c],role=c%2?'I':'E';
+let h=active?[49,26,26,26,57,26,26,26][c]:cool?32:23;if(idx===16)h=68;
+let [x,y]=xy(c,r,h),z=active?'a':cool?'ice':'';
+base(x,y,51,25.5,h,z);
+s+='<g transform="matrix(1,-.5,1,.5,'+x+','+y+')" font-family="Arial,sans-serif">';
+tx(-5,7,sym,29,active?'white':ink,620);tx(10,9,role,14,active?'white':ink,590);s+='</g>';
+if(active){for(let j=0;j<3;j++)path('M'+(x-42)+' '+(y+11+j*4)+'l16 8','#fff',1,'opacity=".74"')}
+}
+let [x,y]=xy(7.65,3.65);path('M'+x+' '+(y+25)+'l-448 224',accent,1.5);
+for(let j=0;j<5;j++){let [x,y]=xy(7.65-j*2,3.65);pt(x,y+25,3.6,accent)}
+for(let [x,y] of [[534,55],[694,114],[95,441],[439,466]])plus(x,y);
+}else{
+for(let i=0;i<3;i++){
+let x=161+212*i,y=400-i*106;let diamond=[[x-141,y],[x,y-70.5],[x+141,y],[x,y+70.5]];
+poly(diamond,accent,'none',0,'transform="translate(8,20)" opacity=".24" filter="url(#blur)"');
+}
+for(let i=2;i>=0;i--){
+let x=161+212*i,y=400-i*106;
+base(x,y,145,72.5,12,'',.93);
+for(let k=0;k<5;k++){let xx=x+22+k*16, yy=y+66-8*k;path('M'+xx+' '+yy+'l6 -3',dark,2)}
+base(x,y-24,131,65.5,12,'ice',.68);
+base(x,y-44,117,58.5,10,'',.94);
+let h=[70,78,95][i],yy=y-h-44;
+base(x,yy,104,52,h,i===2?'a':'');
+s+='<g transform="matrix(1,-.5,1,.5,'+x+','+yy+')" font-family="Arial,sans-serif">';
+tx(0,25,['x','a','7'][i],92,i===2?'#fff':ink,650);s+='</g>';
+for(let k=0;k<4;k++){let xx=x-84+k*9;path('M'+xx+' '+(yy+24+k*4.5)+'v'+(h*.38),i===2?'#ffbd7d':sub,2.5)}
+for(let k=0;k<3;k++){let xx=x+24+k*12;pt(xx,yy+56-k*6,3.5,i===2?'#ffe3a0':accent)}
+}
+wire('M116 265V217Q116 192 136 182L263 118Q292 104 306 128L333 174',[116,265],[333,174]);
+wire('M416 200L476 230Q496 240 518 229L615 181Q629 174 629 156V75',[416,200],[629,75]);
+for(let i=0;i<4;i++){let x=245+i*18,y=491-i*9;path('M'+x+' '+y+'l170 -85q10 -5 21 0l28 14q10 5 22 0l135 -67',sub,1.6);pt(x+376,y-138,3,sub)}
+for(let [x,y] of [[71,167],[243,62],[515,413],[710,280],[150,521]])plus(x,y);
+}
+return s+'</svg>'}
+const paper='How Next-Token Prediction Grows a Computer from Induction Heads in Transformers';
+const models=[['Qwen3-1.7B',35,19.2,5,14,448,10],['Qwen3-8B',65,53.4,34,36,1152,4.8],['Qwen3-32B',74,68.2,42,128,4096,4.6],['Llama-3.1-8B-Instruct',38,26.2,2,32,1024,6.7],['Qwen2.5-7B-Instruct',46,43,27,24,784,3.2]];
+page('开场',cover('PNAS 研究手稿 · 语言模型可解释性','只靠猜下一个词，<span>怎么学会计算？</span>','已知 x = a，a = 7。人一眼就能看出 x 等于 7。模型怎样把两次查找接起来？',true),
+'今天从一道很简单的填空题开始。假设纸上写着 x 等于 a，a 等于 7。我问 x 等于多少，大家都会说 7。但我们刚才其实做了两次查找。|语言模型在训练时反复做的是预测下一个词。为什么这种训练会让模型学会查找、计算，甚至一步步执行程序？论文从一个负责在前文里找东西的小电路讲起。|这里的“词”是方便讲解的叫法，准确地说是模型一次读写的词元，可以是一个数字、符号或一段文字。',paper+' · Cheng 等，主文第 1–2 页。');
+page('查找',topic('再见到 a，为什么接着写 7？','模型里的“归纳头”会利用前文中出现过的搭配。可以把它想成一位给资料贴标签、再按标签取东西的图书管理员。')+
+'<div class="duo wider"><div class="panel lookup"><span class="hint">前文中有两组配对，最后一个空该填什么？</span><div class="tape" id="lookupWords" aria-live="polite"></div>'+sw('lookup',['贴标签','找匹配','取回数字'],0,'归纳头的三个动作')+'</div><div class="detail" id="howlook" aria-live="polite"></div></div>'+
+source('主文第 2 页图 1、第 3 页图 3，附录表 S1。上方字符序列是机制示意。'),
+'先看这两组搭配，a 后面是 7，b 后面是 3。最后又出现 a 时，如果只把之前那个 a 找出来，再抄一遍 a，就答错了。关键在于，要找的是它后面的数字。|先把 a 的标签带到 7 所在的位置，再拿最后这个 a 去找同名标签，最后把标签下面的 7 读出来。点三下依次看这三个动作。|真实等式中还有等号。假如 7 和 3 都只带着一个等号作标签，就分不清它们是谁的值。所以有时要把标签往前扩，连同变量名一起记住。','主文图 1–3。附录表 S1a 中，Qwen3.5-4B 在另有 3 条干扰等式时，正常答对 100%，切断局部传递后为 26.3%（80 题）。');
+page('接力',topic('把上一步的答案，变成下一步的问题','模型每写出一个词，这个词就成了下次预测的输入。先写出 a，下一步就可以拿它去查 7。')+
+'<div class="duo"><div class="detail">'+sw('hop',['查两次','查三次'],0,'选择查找次数')+'<div id="eq" class="mono dataline"></div><div id="chain" class="chain"></div><p id="chaintxt"></p></div><div class="panel chart"><div class="demoline"><b>最终答案准确率</b><span class="hint">Qwen3.5-4B</span></div>'+bar('direct','直接作答',58.8,'ref')+bar('written','写出中间变量再答',100,'strong')+'<p class="legend">对照实验中，填入同样长的无关文字并没有带来同样的提升。中间写了什么很重要。</p></div></div>'+
+source('左侧为简化示例。右侧为主文第 4 页图 4d 的变量冲突任务，每种长度 160 题。附录表 S7C 另有一轮复测。'),
+'现在把查找接起来。第一步问 x 对应什么，答案是 a。第二步问 a 对应什么，答案是 7。中间的 a 一旦写出来，就和问题里的其他词一样，能被后面的步骤读到。|切换到三步查找。主文这轮实验里，直接回答的正确率只有 26.3%，逐步写出中间变量后是 98.8%。给同样长度的无关文字没有相同效果，写错名字还会把模型带向干扰答案。|这里研究的是特意构造的变量冲突题。论文也测试了让同一组权重循环使用来接力，说明写下中间词是实现接力的一种办法。','主文第 3–4 页、图 4d。附录表 S7C 复测中三步直接答为 25.6%（41/160），主图这一轮为 26.3%（42/160）。');
+page('运算',topic('查到两个数字以后，怎么算？','试试一个简单的逻辑开关。两个输入不同就输出 1，相同就输出 0。这条规则叫“异或”（XOR）。')+
+'<div class="duo wider"><div class="panel gates"><div class="demoline"><button class="bit" id="xbit">x = <b>0</b></button><button class="bit" id="ybit">y = <b>1</b></button></div><div class="hint">点击 x 或 y 切换 0 和 1</div><div class="formula"><span>第一行 · 算出 g</span><code id="g1"></code></div><div class="formula"><span>第二行 · 读回 g</span><code id="g2"></code></div></div><div class="detail" aria-live="polite"><div class="kicker">两步计算示意</div><h3 id="xorTitle"></h3><p id="xorText"></p><div class="highlight">在论文的 6 次训练中，5 次出现了专门查找 0 或 1 的注意力头，另一次由前馈网络完成运算。</div></div></div>'+
+source('主文第 4–6 页、图 5–6 和表 1。演示中的第二行固定让 g 与 1 做异或，便于看清中间结果的用途。'),
+'请看第一行。初始输入是 0 和 1，它们不同，所以 g 等于 1。第二行再拿 g 和 1 比，两者相同，输出 0。现在点一下 x，第一行会变，第二行也跟着变。|归纳头原来是问“哪个位置有 a”。在一些训练出来的电路里，它变成了问“两项输入里有没有 0，有没有 1”。两个都找到，就说明输入不同。|每一步把结果写成一个确定的数字，下一步就能准确读回。附录比较了把数字明确写下，与把几个候选混在一起传下去的做法。在没见过的八层电路上，六次平均的末位正确率分别为 97.3% 和 46.7%。','主文第 4–6 页图 5、图 6。附录 PDF 第 4 页表 S4A。末位正确率只看最后一个数字。');
+page('关键实验',topic('会算一步，为什么整道题一遍也做不完？','研究者暂时限制模型学习复制指令。单步题由老师写好前面的步骤，模型只填最后一格。整题则要它自己从头写到尾。')+
+'<div class="duo wider"><div class="panel"><div class="exp"><div>训练方式</div><div>单步异或<br><small>给正确前文</small></div><div>全程写对<br><small>自主执行</small></div><strong>正常训练</strong><b>90.5%</b><b>79.2%</b><strong>限制复制</strong><b>87.6%–90.6%</b><b class="focus">0%</b></div><div class="hint">训练到第 1,000 步时的结果。全程写对要求每一步都正确。</div></div><div class="detail">'+sw('rescue',['出错位置','给出提示','解除限制'],0,'查看干预实验')+'<div id="condition" class="detail" aria-live="polite"></div></div></div>'+
+source('三层小模型，3 次重复。第 50–1,000 步限制复制。主文第 4 页，附录第 S4 节、图 S3a。'),
+'这是整篇论文最值得记住的实验。老师把题目里的名字、运算符和前面的步骤都写对，只让模型填最后一个数，它接近九成能答对。让模型从头一步步做，限制复制的几组却没有一次把整条过程写对。|点“给出提示”。在冻结复制通路的组里，帮它写对名称和操作符，运算仍由它自己完成，全程正确率回到 81.3%。只给分隔符没有用。再点“解除限制”，放开以后继续训练，整题表现很快回升。|0% 指这组受控小模型整条轨迹完全正确的比例。中间抄错一次就算失败，即便最后的数字碰巧正确。因此不能把它当成末位正确率。','主文第 4 页和附录 PDF 第 3 页第 S4 节、第 5 页图 S3a。表中的范围来自不同限制条件。');
+page('大模型验证',topic('在大模型里，关掉这条通路会怎样？','让模型一步步推算 100 段 Python 代码的输出。研究者保持题目和提示不变，比较关掉不同注意力头的影响。')+
+'<div class="duo wider"><div class="panel chart"><div class="demoline"><b>程序输出准确率</b><span class="hint">CRUXEval-O</span></div>'+bar('intact','正常运行',74,'ref')+bar('random','同层随机关闭同样数量',68.2)+bar('silence','定向关闭归纳头',42,'strong')+'<div class="legend" id="variance"></div></div><div class="detail"><label for="model" class="kicker">选择预训练模型</label><div id="modelchoose"><select id="model">'+models.map((m,i)=>'<option value="'+i+'" '+(i===2?'selected':'')+'>'+m[0]+'</option>').join('')+'</select></div><h3 id="probeStats" aria-live="polite"></h3><p>5 个模型都出现了同样的趋势。定向关闭归纳头，准确率比随机关闭降得更多。</p></div></div>'+
+source('主文第 9 页图 9c，附录 PDF 第 6 页表 S6 A、B1。注意力头是模型里负责从上下文读取信息的部件。'),
+'如果仅仅因为关掉了模型的一部分，性能就会下降，那随机关掉同样数量也应该差不多。论文专门做了这个对照。|以 Qwen3-32B 为例，一共 4,096 个注意力头。正常运行能答对 74 题，同层随机关掉 128 个平均能答对 68.2 题，定向关掉 128 个归纳头后只答对 42 题。|可以换个模型再看。5 个模型来自 3 个系列，定向关闭的影响有大有小。这些干预支持归纳头对程序执行有重要作用。模型还需要其他部件来算逻辑、传递结果和选择下一步。','附录表 S6 的 B1 面板。随机对照排除特定无关头，同层、同数量，重复抽取 5 次。这里只展示逐步执行提示下的结果。');
+page('小结','<div class="take"><div><div class="eyebrow">回到 x = a，a = 7</div><h2 style="margin-top:.54em">会做每一步，<br><em>还得接得起来。</em></h2><p class="lead">查到 a，把它写下来，再用 a 查到 7。模型执行更长的程序时，也需要把信息交到正确的下一步。</p></div><div>'+point('查找怎样变成计算？','从找名字，变成找输入中有没有 0 和 1。写下明确结果，后面就能接着用。')+point('最关键的发现是什么？','在受控实验里，模型学会了单步运算，仍可能因为抄错指令而无法完成整条过程。')+point('这能解释所有推理吗？','论文验证了特定任务中的一条重要通路。不同模型可以用不同部件完成同一种计算。')+'</div></div><div class="bib"><b>'+paper+'</b><br>Ke Cheng, Xin Xu, Zhichao Chen, Yixiao Chen, Lei Xin, Jianbo Zhao, Fanhu Zeng, Yue Liu, Jun Zhang, Jie Jiang &amp; Zhouchen Lin · PNAS 主文及补充材料</div>',
+'最后回到开头的问题。一个为预测下一个词学出来的查找机制，可以把找回的内容当作下一次查询，还能参与逻辑运算。把中间结果写清楚，就能把这些动作接成一串。|这给我们一个很实际的诊断方法。模型做错一道长题，可以分开问三个问题，它会不会算，能不能拿到正确输入，有没有把结果传给下一步？分开测，才知道错误最早发生在哪里。|标题里的“计算机”强调这些部件能够组合成执行过程。理论构造有明确前提，实验证据也有任务范围，不能推断所有模型都会可靠执行任意程序。','主文第 6 页表 1、第 7–10 页和附录定理 1、表 S4–S6。');
+function init(){
+const details=[['贴标签 · CARRY','把 a 的名字带到 7 旁边','记下 7 属于 a，3 属于 b。标签和数字放在一起，下次查找就能一步拿到值。'],['找匹配 · MATCH','用最后的 a 回头找','之前的两个数字分别贴着 a 和 b。只有 7 上面的标签跟现在要找的 a 相同。'],['取回数字 · COPY','把 7 写在空白处','标签决定去哪里找，内容决定取回什么。于是模型接着写出 7。']];
+bind('lookup',i=>{
+$('#lookupWords').innerHTML=['a','7','b','3','…','a',i===2?'7':'?'].map((t,k)=>{const c=(i===0?[0,2]:[1,5]).includes(k)?'lit':(i===0?[1,3]:i===2?[6]:[]).includes(k)?'hit':'';return '<span class="word '+c+'">'+(k===1||k===3?'<span class="tag">'+(k===1?'a':'b')+'</span>':'')+t+'</span>'}).join('');
+let [a,b,c]=details[i];$('#howlook').innerHTML='<div class="kicker">'+a+'</div><h3>'+b+'</h3><p>'+c+'</p><div class="highlight">当题目写成 a = 7、b = 3，光记住等号就分不清了。标签得往前多看一个位置，带上变量名。</div>'});
+bind('hop',i=>{let chain=i?['x','a','b','7']:['x','a','7'];$('#eq').textContent=i?'x = a，a = b，b = 7':'x = a，a = 7';$('#chain').innerHTML=chain.map((v,j)=>'<div class="node '+(j&&j<chain.length-1?'hot':'')+'">'+v+'</div>').join('<span class="connector"></span>');$('#chaintxt').innerHTML=i?'先找到 <b>a</b>，再查到 <b>b</b>，最后才拿到 7。任何一次把变量名记错，后面都会查错地方。':'第一次找到的 <b>a</b> 既是结果，也是第二次要找的名字。写出这个名字，就能接着往下查。';updateBar('direct',i?26.3:58.8);updateBar('written',i?98.8:100)});
+let x=0,y=1;function sync(){let g=x^y;['x','y'].forEach((s,i)=>{let el=$('#'+s+'bit'),v=i?y:x;el.querySelector('b').textContent=v;el.setAttribute('aria-pressed',String(v===1));el.setAttribute('aria-label',s+' 当前为 '+v+'，点击切换')});
+$('#g1').textContent=x+' XOR '+y+' = '+g;$('#g2').textContent=g+' XOR 1 = '+(g^1);$('#xorTitle').innerHTML='先写下 <em>g = '+g+'</em>，再用它算下一行';$('#xorText').textContent='第一行的两个输入'+(g?'不同':'相同')+'，所以得到 '+g+'。第二行读回这个 '+g+'，与 1 比较，得到 '+(g^1)+'。'}$('#xbit').onclick=()=>{x=1-x;sync()};$('#ybit').onclick=()=>{y=1-y;sync()};sync();
+const recovery=[['第一处错误出在哪？','研究者检查了 144 条失败记录。每一条都在第一次该抄写运算单元名或变量名时就出了错。'],['只帮忙写对名称和运算符','在冻结复制通路的实验组，全程正确率从 0% 回到 81.3%（±5.5 个百分点）。只帮忙写分隔符，仍是 0%。'],['接着训练 200 步以内','放开复制限制后，原先受限的各组全程正确率从 0% 升到 61.8%–75.0%。']];bind('rescue',i=>{$('#condition').innerHTML='<h3>'+recovery[i][0]+'</h3><p>'+recovery[i][1]+'</p>'});
+function data(){const [n,a,b,c,k,t,sd]=models[+$('#model').value];updateBar('intact',a);updateBar('random',b);updateBar('silence',c);$('#variance').textContent='随机关闭重复 5 次，图中取平均值，标准差为 '+sd.toFixed(1)+' 个百分点。';$('#probeStats').innerHTML='在 '+t.toLocaleString('en-US')+' 个头中关闭 '+k+' 个，<br>准确率从 <em>'+a+'%</em> 降为 <em>'+c+'%</em>。'}
+$('#model').onchange=data;data()
+}const main=$('main'),dlg=$('#drawer');
+main.innerHTML=pages.map((p,i)=>'<section class="'+(i===0?'cover':'')+'" aria-label="'+p.tab+'" hidden>'+p.body+'</section>').join('');
+$('nav').innerHTML=pages.map((p,i)=>'<button data-nav="'+i+'">'+p.tab+'</button>').join('');
+$('#track').innerHTML=pages.map((p,i)=>'<button aria-label="第 '+(i+1)+' 页，'+p.tab+'" title="'+p.tab+'" data-nav="'+i+'"></button>').join('');
+$('#chapterslist').innerHTML=pages.map((p,i)=>'<button data-nav="'+i+'"><span class="mono">'+pad(i+1)+'</span>'+p.tab+'</button>').join('');
+$('#total').textContent=pad(pages.length);$('#close').innerHTML=ico('close');$('#notes').innerHTML=ico('note')+'<span>讲稿</span>';$('#notes').setAttribute('aria-label','打开本页讲稿');$('.keyhint').innerHTML=ico('keys')+'左右键翻页';$('#chapters').innerHTML=ico('menu');
+let current=0;
+function go(i){
+if(i<0||i>=pages.length)return;
+if(dlg.open)dlg.close();current=i;all('section').forEach((x,k)=>x.hidden=k!==i);main.scrollTop=0;main.scrollLeft=0;
+all('[data-nav]').forEach(b=>{const n=+b.dataset.nav;if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('done',n<=i)});
+$('#number').textContent=pad(i+1);$('#next').textContent=i===pages.length-1?'回到封面':'下一页';$('#prev').disabled=i===0;
+try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+}
+function panel(notes=true){let p=pages[current];$('#dialogtitle').textContent=notes?'讲稿 · '+p.tab:'章节目录';$('#chapterslist').hidden=notes;$('#notesbody').hidden=!notes;
+if(notes)$('#notesbody').innerHTML=p.notes.split('|').map(t=>'<p>'+t+'</p>').join('')+'<p class="hint">'+p.src+'</p>';
+dlg.showModal();dlg.scrollTop=0}
+$('#notes').onclick=()=>panel();$('#chapters').onclick=()=>panel(false);$('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}};
+all('[data-nav]').forEach(x=>x.onclick=()=>go(Number(x.dataset.nav)));
+$('#start').onclick=()=>go(1);$('#home').onclick=()=>go(0);$('#next').onclick=()=>go((current+1)%pages.length);$('#prev').onclick=()=>go(current-1);
+function fullBtn(){let yes=document.fullscreenElement||document.webkitFullscreenElement;let b=$('#full');b.innerHTML=ico(yes?'small':'full');b.title=(yes?'退出全屏':'全屏')+'（F）';b.setAttribute('aria-label',yes?'退出全屏':'全屏')}
+async function fullscreen(){try{let d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)await (d.exitFullscreen||d.webkitExitFullscreen).call(d);else await (e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(error){$('#dialogtitle').textContent='浏览器全屏';$('#chapterslist').hidden=true;$('#notesbody').hidden=false;$('#notesbody').innerHTML='<p>当前预览限制了全屏。请用浏览器单独打开网页，或使用浏览器菜单中的全屏选项。</p>';dlg.showModal()}}
+if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$('#full').hidden=true;
+$('#full').onclick=fullscreen;document.addEventListener('fullscreenchange',fullBtn);document.addEventListener('webkitfullscreenchange',fullBtn);fullBtn();
+document.addEventListener('keydown',e=>{
+if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('select,input,textarea'))return;
+let k=e.key;if(dlg.open){if(k==='n'||k==='N')dlg.close();return}
+if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();go(current+1)}
+else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(current-1)}
+else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(pages.length-1)}
+else if(k.toLowerCase()==='n'){panel()}else if(k.toLowerCase()==='f'){fullscreen()}
+});
+let touch;main.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.scroll,button,select')?e.touches[0]:null},{passive:true});
+main.addEventListener('touchend',e=>{if(!touch)return;let x=e.changedTouches[0].screenX-touch.screenX,y=e.changedTouches[0].screenY-touch.screenY;if(Math.abs(x)>60&&Math.abs(x)>1.8*Math.abs(y))go(current+(x<0?1:-1));touch=null},{passive:true});
+init();function route(){let a=parseInt(location.hash.slice(1),10);go(a>=1&&a<=pages.length?a-1:0)}route();window.addEventListener('hashchange',route);
+</script></body></html>

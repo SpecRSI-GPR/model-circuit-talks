@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light">
+<title>大模型里的电路周期表 · CircuitRSI</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#141d32;--muted:#546076;--gray:#69748a;--line:#dce2ed;--paper:#f8fafe;--accent:#2856eb;--deep:#1b43c6;--tint:#e6edff;--sky:#b1c8ff;--tone:38,88,242;--unit:min(1vw,1.76vh);--regular:clamp(1rem,1.43*var(--unit),1.6rem);--sm:clamp(.89rem,1.13*var(--unit),1.3rem);--pad:clamp(28px,5.5vw,116px);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--title:clamp(2.05rem,3.45*var(--unit),4.6rem);--big:clamp(2.4rem,4.25*var(--unit),5.5rem)}
+body.warm{--accent:#e14a1c;--deep:#be3812;--tint:#ffe9dc;--sky:#ffc49c;--tone:235,81,21;--ink:#211e23;--muted:#605d62;--gray:#6e696a;--paper:#fcfbf9;--line:#e7e1dc}
+html,body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:var(--paper);text-rendering:optimizeLegibility}
+button,select{color:inherit;font:inherit;cursor:pointer}
+button{padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:.55em;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+svg{display:block}svg.icon{height:1.2em;width:1.2em;flex:none}
+a{color:var(--accent)}em{font-style:normal;color:var(--accent)}
+p,h1,h2,h3,h4,figure,ol,ul{margin:0}
+strong,b{font-weight:650}
+::selection{color:#fff;background:var(--accent)}
+#app{max-width:2280px;height:100vh;height:100dvh;min-height:470px;margin:auto;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+header,footer{margin:0 var(--pad);flex:none;display:flex;align-items:center;justify-content:space-between;gap:1.25vw}
+header{height:clamp(66px,10vh,108px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;letter-spacing:-.036em;font-size:clamp(1.22rem,1.63vw,1.85rem);font-weight:720;gap:.46em;font-family:Arial,Helvetica,sans-serif}
+.logo svg{width:1.58em;height:1.58em}
+nav{display:flex;align-items:stretch;gap:clamp(12px,2.2vw,45px);height:100%;font-size:var(--sm)}
+nav button{position:relative;font-weight:500;color:var(--muted)}
+nav button[aria-current],nav button:hover{color:var(--accent)}
+nav button[aria-current]{font-weight:650}
+nav button[aria-current]:after{content:"";height:3px;border-radius:4px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent)}
+.tools{display:flex;align-items:center;gap:10px;font-weight:550;font-size:var(--sm)}
+.ghost,.square,.solid{border:1px solid var(--line);border-radius:.68em;background:rgba(255,255,255,.75);padding:.59em .96em;min-height:2.65em}
+.square{width:2.7em;padding:0}
+.ghost:hover:enabled,.square:hover:enabled{color:var(--accent);border-color:currentColor;background:var(--tint)}
+.solid{color:white;background:var(--accent);border-color:var(--accent);font-weight:600}
+.solid:hover:enabled{background:var(--deep);border-color:var(--deep)}
+.warm .solid,.warm .choice[aria-pressed=true],.warm .switch button[aria-pressed=true]{background:#cd4017;border-color:#cd4017}
+.warm .solid:hover:enabled{background:#b13714}
+main{flex:1;position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+section{min-height:100%;padding:clamp(14px,2.9vh,49px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3.2vh,48px);font-size:var(--regular);animation:show .25s ease-out}
+@keyframes show{from{opacity:.6}to{opacity:1}}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@keyframes signal{to{stroke-dashoffset:-40}}
+[hidden]{display:none!important}
+section.cover{display:grid;grid-template-columns:43% 57%;position:relative;align-items:center;gap:0;padding-top:2vh;padding-bottom:2vh;overflow:hidden}
+.cover-copy{position:relative;z-index:1;pointer-events:none}.cover-copy>*{pointer-events:auto}
+.eyebrow{display:flex;align-items:center;gap:.8em;font-size:var(--sm);font-weight:620;color:var(--accent);letter-spacing:.055em}
+.eyebrow:before{content:"";width:1.95em;height:2px;background:currentColor}
+h1{font-size:clamp(3.3rem,5.95*var(--unit),8rem);line-height:1.15;letter-spacing:-.047em;font-weight:760;margin:.32em 0 .31em}
+.warm h1{font-size:clamp(2.62rem,4.88*var(--unit),6.8rem);line-height:1.24;letter-spacing:-.05em}
+h1 span{display:block;color:var(--accent)}
+.cover .lead{font-size:clamp(1.1rem,1.57*var(--unit),2rem);line-height:1.82;color:var(--muted);max-width:21em;text-wrap:pretty}
+.start{margin-top:clamp(25px,4.2vh,52px);display:flex;gap:1.6em;align-items:center}
+.start .solid{padding:.8em 1.55em;font-size:max(1rem,.94em);border-radius:.6em}.start .icon{width:.96em}
+.art{position:relative;align-self:center;width:110%;margin-left:-4%;isolation:isolate;pointer-events:none}
+.art:before{content:"";position:absolute;inset:-15% -7%;background-image:radial-gradient(rgba(var(--tone),.22) .85px,transparent .95px);background-size:16px 16px;mask-image:radial-gradient(ellipse at 52% 50%,#000 10%,transparent 70%);z-index:-1}
+.art svg{width:100%;height:auto;max-height:72vh;overflow:visible}
+footer{border-top:1px solid var(--line);height:clamp(64px,10.6vh,115px);font-size:var(--sm);font-weight:500}
+.pagecount,.pagination,.keyhint{display:flex;align-items:center;gap:1.05em}
+.pagecount{font:500 1em var(--mono);color:var(--gray)}.pagecount strong{color:var(--accent);font-size:1.2em}
+#track{display:flex;gap:4px;width:clamp(100px,13vw,245px)}
+#track button{height:2.6em;flex:1}
+#track button:after{width:100%;border-radius:4px;height:4px;content:"";background:var(--line)}
+#track button.done:after,#track button:hover:after{background:var(--accent)}
+.pagination{gap:.65em}.pagination button{padding:.57em 1.4em}
+.keyhint{color:var(--gray);gap:.5em;font-size:.94em;margin-right:1.25em}
+#chapters{display:none}
+h2{font-size:var(--title);line-height:1.28;letter-spacing:-.035em;font-weight:710;text-wrap:balance}
+h3{font-size:clamp(1.4rem,2.08*var(--unit),2.65rem);line-height:1.42;letter-spacing:-.02em;text-wrap:balance}
+p{line-height:1.75;text-wrap:pretty}
+.sub{margin-top:.5em;color:var(--muted);line-height:1.63;max-width:64em}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.duo.wider{grid-template-columns:1.27fr 1fr}.duo.narrow{grid-template-columns:.83fr 1.17fr}
+.focus{color:var(--accent)}
+.detail{display:flex;flex-direction:column;gap:1em;align-items:flex-start}
+.detail p{color:var(--muted)}
+.kicker{font-size:var(--sm);font-weight:620;letter-spacing:.035em;color:var(--deep)}
+.hint{font-size:var(--sm);line-height:1.6;color:var(--gray)}
+.panel{position:relative;background:white;border-radius:1.1em;border:1px solid var(--line);padding:clamp(19px,2.1*var(--unit),46px);box-shadow:0 10px 35px rgba(35,50,87,.035)}
+.switch{background:rgba(100,112,134,.085);border-radius:.74em;padding:4px;display:flex;width:fit-content;flex-wrap:wrap;gap:2px;font-size:max(1rem,.89em);align-self:flex-start;max-width:100%}
+.switch button,.choice{min-height:2.6em;padding:.5em .95em;border-radius:.56em;font-weight:550;color:var(--muted)}
+.switch button[aria-pressed=true],.choice[aria-pressed=true]{background:var(--accent);color:white}
+.switch button:hover:not([aria-pressed=true]),.choice:hover:not([aria-pressed=true]){color:var(--deep);background:white}
+.rule{padding:1em 0;border-top:1px solid var(--line)}
+.rule:last-child{padding-bottom:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{font-size:var(--big);line-height:1.08;color:var(--accent);font-weight:690;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.demo{display:flex;align-items:center;justify-content:center;gap:1em;flex-direction:column}
+.demoline{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.highlight{border-left:3px solid var(--accent);padding-left:1em;font-size:.95em;line-height:1.62;color:var(--muted)}
+.source{font-size:clamp(.82rem,.97*var(--unit),1.1rem);color:var(--gray);line-height:1.62}
+.chart{display:flex;flex-direction:column;gap:1.12em}
+.barlabel{display:flex;justify-content:space-between;gap:8px;font-size:.93em;align-items:baseline;margin-bottom:.5em}
+.barlabel b{font-feature-settings:'tnum';font-size:1.16em}
+.bartrack{width:100%;height:clamp(14px,2.7vh,32px);border-radius:.2em;background:linear-gradient(90deg,transparent calc(100% - 1px),#e2e4ec 0) 0 0/20% 100%,#f2f4f8;overflow:hidden}
+.bartrack i{display:block;height:100%;background:#95a2ba;border-radius:inherit;transition:width .36s ease-out}
+.bar.strong .bartrack i{background:var(--accent)}
+.bar.strong .barlabel{color:var(--deep);font-weight:650}
+.bar.ref .bartrack i{background:var(--ink)}
+.legend{font-size:var(--sm);color:var(--gray);line-height:1.6}
+.take{display:grid;grid-template-columns:1fr 1.2fr;gap:6%;align-items:center}
+.take h2{font-size:calc(var(--title)*1.13);line-height:1.36}
+.take .lead{margin-top:1em;color:var(--muted)}
+.take .rule h3{font-size:1.14em;margin-bottom:.24em}.take .rule p{font-size:.98em;color:var(--muted)}
+.take .rule:first-child{border:0;padding-top:0}
+.bib{border-top:1px solid var(--line);padding-top:1em;font-size:var(--sm);line-height:1.66;color:var(--gray)}.bib b{color:var(--muted)}
+dialog{width:min(38rem,calc(100% - 32px));max-height:90dvh;padding:0;border:0;border-radius:20px;background:white;color:var(--ink);box-shadow:0 20px 100px #11193240}dialog::backdrop{background:#0d18254a;backdrop-filter:blur(5px)}
+.dlghead{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 28px;background:white;position:sticky;top:0;border-bottom:1px solid var(--line)}
+.dlghead h3{font-size:1.3rem}
+#notesbody{padding:22px 28px 30px;font-size:1.09rem}
+#notesbody p+p{margin-top:1em}
+#notesbody .hint{border-top:1px solid var(--line);padding-top:1em;margin-top:1.5em}
+#notesbody .kicker{margin-bottom:.55em}
+#chapterslist button{padding:14px 28px;display:flex;justify-content:flex-start;gap:1.2em;width:100%;font-size:1.1rem}
+#chapterslist button[aria-current]{background:var(--tint);color:var(--deep)}
+#chapterslist{padding:12px 0}
+@media(min-width:1001px) and (max-height:700px){
+section{padding-block:13px;gap:16px}.panel{padding:20px}.detail{gap:.7em}.chart{gap:.7em}.art svg{max-height:68vh}}
+@media(min-width:901px) and (max-width:1110px){
+:root{--pad:4vw}nav{gap:1.5vw}.tools{gap:5px}.cover .lead{max-width:19em}.switch button{padding:.52em .74em}}
+@media(max-width:900px){
+nav{display:none}#chapters{display:inline-flex}
+:root{--pad:5.2vw;--regular:1.065rem;--title:clamp(1.9rem,4.1vw,2.65rem)}
+header,footer{height:72px}
+section.cover{grid-template-columns:45% 55%}
+h1{font-size:6.3vw}.warm h1{font-size:5.1vw}
+.cover .lead{font-size:1.05rem}
+.duo{gap:4%}.switch button{padding:.55em .7em}
+.take{gap:4%}.take .rule p{font-size:.94em}
+}
+@media(max-width:740px),(max-aspect-ratio:4/5) and (max-width:1100px){
+:root{--pad:5vw;--regular:1.04rem;--sm:.92rem;--title:clamp(1.72rem,6.4vw,2.5rem)}
+#app{min-height:0}
+header,footer{height:auto;padding:12px 0;gap:.25em}
+header{padding-top:max(12px,env(safe-area-inset-top))}
+footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+nav,.keyhint{display:none}#chapters{display:inline-flex}
+.tools{gap:6px;font-size:.86rem}.tools .ghost{padding:.53em .7em}
+.logo{font-size:1.12rem}.logo svg{width:1.42em;height:1.42em}
+section{gap:22px;padding-block:1.8em;justify-content:flex-start}
+section.cover{display:flex;align-items:stretch;justify-content:center;gap:4px;padding-top:3.7vh;padding-bottom:.4vh}
+h1{font-size:clamp(2.95rem,11.4vw,5rem);margin:.32em 0 .27em}
+.warm h1{font-size:clamp(2.37rem,9.75vw,4.45rem)}
+.cover .lead{font-size:1.04rem;max-width:28em;line-height:1.65}.eyebrow{font-size:.86rem}
+.start{margin-top:18px}.start .solid{font-size:.96rem;padding:.69em 1.12em}.art{width:110%;margin:0}.art svg{max-height:40vh}
+#track{width:18vw;gap:3px}.pagecount{gap:8px;font-size:.9rem}.pagination button{padding:.56em 1em}
+.duo,.duo.wider,.duo.narrow,.take{grid-template-columns:1fr;gap:1.5em}
+.detail{gap:.76em}.panel{padding:1.12em}.sub{margin-top:.58em}.chart{gap:1.05em}
+h3{font-size:1.35em}.take h2{font-size:var(--title)}
+.switch{font-size:.935rem}.switch button,.choice{padding:.52em .73em}
+#notesbody{font-size:1.02rem;padding:18px}.dlghead{padding:16px 18px}
+}
+@media(max-width:380px){.tools .ghost span{display:none}.tools .ghost{width:2.65em;padding:0}#track{width:14vw}.pagination button{padding:.5em .8em}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:901px) and (max-height:700px){.source{font-size:.78rem}.detail{gap:.58em}h2{font-size:clamp(1.7rem,3.3*var(--unit),2.6rem)}}
+@media(min-width:740px) and (max-height:620px){:root{--regular:1rem}header,footer{height:55px}.sub{margin-top:.31em}.panel{padding:15px}.detail{gap:.6em}section{padding-block:13px;gap:12px}.chart{gap:.65em}.rule{padding:.62em 0}.art svg{max-height:65vh}}
+.record h3{display:flex;align-items:center;justify-content:space-between;padding-bottom:.72em}
+.record h3 small{font:500 .56em var(--mono);color:var(--gray)}
+.record button{width:100%;display:grid;grid-template-columns:1fr 1.2fr .8fr;text-align:left;gap:10px;padding:.62em .9em;border-radius:.52em;font-weight:550}
+.record button span:first-child{color:var(--muted)}.record button span:last-child{text-align:right;font-size:.88em;color:var(--gray)}
+.record button:hover,.record button[aria-pressed=true]{background:var(--tint);color:var(--deep)}
+.record button[aria-pressed=true] span{color:inherit}
+.record .hint{padding:1em 0 0 .5em}
+#answer{font-size:clamp(1.9rem,3.5*var(--unit),4.2rem);color:var(--accent);letter-spacing:-.035em;line-height:1.16;font-weight:700}
+.tablelayout{display:grid;grid-template-columns:1.78fr 1fr;gap:4.5%;align-items:center}
+.chem{display:grid;grid-template-columns:1.36fr repeat(8,1fr);gap:clamp(3px,.48vw,10px);text-align:center;font-size:var(--sm)}
+.chem .group{grid-column:span 2;font-size:1.13em;font-weight:670;border-bottom:2px solid var(--color);padding:.3em}
+.chem .role,.chem .ord{font-weight:540;padding:.5em 0;align-self:center;color:var(--muted)}
+.chem button{font-family:var(--mono);height:clamp(55px,8.2vh,98px);font-size:1.12em;letter-spacing:-.045em;border:1px solid var(--border);background:var(--bg);border-radius:.48em;color:var(--color);font-weight:620}
+.chem button.zero{background:transparent;border:1px dashed #a9b8ce;color:#707e93}
+.chem button[aria-pressed=true]{background:var(--color);border-color:var(--color);color:white;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--color)}
+.chem button:hover{border:2px solid var(--color)}
+.f0{--bg:#deebff;--border:#bfd4fa;--color:#2050d5}
+.f1{--bg:#ebe5fb;--border:#d4cbfb;--color:#6545c7}
+.f2{--bg:#d7f2f0;--border:#addfd8;--color:#03736d}
+.f3{--bg:#ffe8d4;--border:#fcd1ad;--color:#a84818}
+#cell{gap:.72em}
+#cell h3{display:flex;align-items:baseline;gap:.42em;color:var(--color)}
+#cell b{font-size:1.72em}
+#cell .kicker{color:var(--color)}
+.picks{display:flex;gap:.66em;align-items:center;margin:1.25em 0}
+.tile{display:grid;place-items:center;width:2.12em;height:2.12em;color:var(--deep);font:600 1.48em var(--mono);background:var(--tint);border-radius:.4em;box-shadow:0 4px 0 var(--sky)}
+.tile.blank{border:2px dashed var(--line);color:var(--gray);background:transparent;box-shadow:none}
+#gateOut{font-size:1.17em;font-weight:680;color:var(--deep)}
+.inlaw{display:grid;grid-template-columns:1fr 1.16fr;gap:6%;align-items:center;min-height:clamp(217px,35vh,400px)}
+.inlaw p{font-size:1.02em}
+.sketch{font-size:clamp(1.5rem,2.5*var(--unit),3rem);font-weight:650;color:var(--deep);letter-spacing:-.015em;padding:.52em 0;border-bottom:1px solid var(--line);margin-bottom:.58em}
+#lawtab{font-size:.96em}
+#lawtab button{padding-inline:1.28em}
+@media(max-width:1050px){.chem button{font-size:.99em}.tablelayout{grid-template-columns:1.56fr 1fr}}
+@media(max-width:740px),(max-aspect-ratio:4/5) and (max-width:1100px){
+.tablelayout,.inlaw{grid-template-columns:1fr;gap:1.3em}.chem{font-size:clamp(.78rem,3.3vw,1rem);grid-template-columns:1.27fr repeat(8,1fr);gap:4px}.chem button{font-size:clamp(.74rem,3.45vw,1rem);height:clamp(36px,11vw,52px);letter-spacing:-.065em}.chem .role{font-size:.96em}.chem .ord{font-size:.91em}.chem .group{font-size:1.12em}.chem button[aria-pressed=true]{box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--color)}.chem .long{font-size:clamp(.66rem,2.75vw,.92rem)}
+.record button{padding:.73em}.record h3{font-size:1.15em}.record .hint{padding-top:.65em}
+#lawtab{display:grid;grid-template-columns:1fr 1fr;width:100%}#lawtab button{padding-inline:.5em}.inlaw{min-height:0}
+}
+
+@media(min-width:901px) and (max-height:760px){.record h3{padding-bottom:.5em}.record .hint{padding-top:.68em}.detail{gap:.82em}}
+@media(min-width:741px) and (max-height:645px){.chem button{height:7.6vh}.record button{padding-block:.49em}}
+@media print{
+@page{size:landscape;margin:10mm}
+*{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body,#app,main{overflow:visible;height:auto;display:block}
+header,footer,.start,dialog,dialog[open]{display:none}
+section,section[hidden]{display:flex!important;min-height:0;height:182mm;page-break-after:always;break-after:page;justify-content:center;gap:5mm;padding:6mm;font-size:13pt}
+section.cover,section.cover[hidden]{display:grid!important;grid-template-columns:43% 57%;gap:0}section:last-child{page-break-after:auto;break-after:auto}
+:root{--unit:10px;--sm:11pt;--regular:13pt}h2{font-size:27pt}.panel{box-shadow:none;padding:5mm}.duo,.take{display:grid}.art svg{max-height:130mm}#track{display:none}
+}
+</style></head>
+<body class="">
+<div id="app"><header><button class="logo" aria-label="返回封面" id="home"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="var(--accent)"><path d="M2 12 21 2l19 10-19 10Z"/><path d="M2 17.2 21 27.3l19-10.1v6.2L21 33.6 2 23.4Z" opacity=".7"/><path d="M2 28.4 21 38.5l19-10.1" fill="none" stroke="var(--accent)" stroke-width="3.6" opacity=".45"/></g></svg>CircuitRSI</button><nav aria-label="章节"></nav><div class="tools"><button id="chapters" class="square" aria-label="打开目录"></button><button class="ghost" id="notes" title="查看本页讲稿（N）"></button><button id="full" class="square" title="全屏（F）" aria-label="全屏"></button></div></header>
+<main id="screen"></main>
+<footer><div class="pagecount"><strong id="number"></strong><div id="track"></div><span id="total"></span></div><div class="pagination"><span class="keyhint"></span><button id="prev" class="ghost">上一页</button><button id="next" class="solid">下一页</button></div></footer></div>
+<dialog id="drawer" aria-label="讲稿和目录"><div class="dlghead"><h3 id="dialogtitle">本页讲稿</h3><button id="close" class="square" aria-label="关闭"></button></div><div id="notesbody"></div><div id="chapterslist"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)), mk=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''), pad=n=>String(n).padStart(2,'0');
+const paths={note:'<path d="M12 6c-2-2-6-2.5-10-1v14c4-1.5 8-1 10 1 2-2 6-2.5 10-1V5c-4-1.5-8-1-10 1v14"/>',full:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',small:'<path d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/>',play:'<path d="M5 3.8Q5 1.2 7.6 2.8l13 8q2 1.2 0 2.5l-13 8Q5 23 5 20.1Z" stroke-width="0" fill="currentColor"/>',keys:'<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.2m3.4 0h.2m3.1 0h.2m3.2 0h.2M19 9h.1M5 12.5h.2m3.4 0h.2m3.1 0h.2m3.2 0h.2m3.4 0h.1M8 16h8"/>',close:'<path d="M6 6l12 12M6 18 18 6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'}
+const ico=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';
+const sw=(id,labels,idx=0,label='选择示例')=>'<div class="switch" id="'+id+'" role="group" aria-label="'+label+'">'+labels.map((v,i)=>'<button aria-pressed="'+(i===idx)+'">'+v+'</button>').join('')+'</div>';
+function bind(id,fn,idx=0){const c=all('#'+id+' button');function set(i){c.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));fn(i)}c.forEach((b,i)=>b.onclick=()=>set(i));set(idx);return set}
+const bar=(id,label,v,type='')=>'<div class="bar '+type+'" id="'+id+'"><div class="barlabel"><span>'+label+'</span><b>'+Number(v).toFixed(1)+'%</b></div><div class="bartrack"><i style="width:'+v+'%"></i></div></div>';
+function updateBar(id,v){$('#'+id+' b').textContent=Number(v).toFixed(1)+'%';$('#'+id+' i').style.width=v+'%'}
+const topic=(title,sub)=>'<div><h2>'+title+'</h2><p class="sub">'+sub+'</p></div>';
+const source=t=>'<div class="source">'+t+'</div>';
+const point=(a,b)=>'<div class="rule"><h3>'+a+'</h3><p>'+b+'</p></div>';
+const pages=[];function page(tab,body,notes,src){pages.push({tab,body,notes,src})}
+function cover(label,title,txt,warm=false){return '<div class="cover-copy"><div class="eyebrow">'+label+'</div><h1>'+title+'</h1><p class="lead">'+txt+'</p><div class="start"><button id="start" class="solid">'+ico('play')+'开始讲解</button></div></div><figure class="art">'+art(warm)+'</figure>'}
+function art(orange){
+const accent=orange?'#ea501d':'#204fed', light=orange?'#ffa76b':'#94bcff',dark=orange?'#8c2209':'#12319f',ink=orange?'#512e21':'#112d67', pale=orange?'#fff0db':'#edf6ff',sub=orange?'#d48a5c':'#6b97db';
+let s='<svg viewBox="0 0 760 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(orange?'两次查找的接力示意图。从 x 找到 a，再从 a 找到 7。':'四组计算规则构成四行八列的电路周期表。')+'"><defs>';
+function grad(id,cols,direction='x1="0" y1="0" x2=".8" y2="1"'){s+='<linearGradient id="'+id+'" '+direction+'>'+cols.map((c,i)=>'<stop offset="'+i/(cols.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>'}
+grad('cap',['#ffffff',pale]);grad('side',[pale,light]);grad('wall',[light,sub]);grad('aTop',[orange?'#ff9b4e':'#739fff',accent]);grad('aWall',[accent,dark]);grad('aSide',[light,accent]);grad('iceTop',['#ffffff',light]);grad('iceWall',[sub,accent]);grad('iceSide',[light,sub]);
+s+='<filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter><radialGradient id="glow"><stop stop-color="'+light+'" stop-opacity=".5"/><stop offset="1" stop-color="'+light+'" stop-opacity="0"/></radialGradient><radialGradient id="mask"><stop offset=".38" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient><mask id="fade"><ellipse cx="378" cy="297" rx="403" ry="283" fill="url(#mask)"/></mask></defs>';
+const add=(tag,attrs,txt='')=>s+='<'+tag+' '+attrs+'>'+txt+'</'+tag+'>';
+const path=(d,color,width=1,extra='')=>add('path','d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra);
+const pt=(x,y,r,c,more='')=>add('circle','cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+more);
+const tx=(x,y,t,sz,c,b=600,atts='')=>add('text','x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+c+'" font-weight="'+b+'" text-anchor="middle" '+atts,t);
+const poly=(a,fill,stroke='none',w=1,extra='')=>add('polygon','points="'+a.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" '+extra)
+let grid='';for(let x=-750;x<=1450;x+=54)grid+='M'+x+' 0l1120 560 M'+x+' 560l1120 -560 ';
+add('ellipse','cx="390" cy="307" rx="365" ry="220" fill="url(#glow)"');
+path(grid,sub,1,'opacity=".36" mask="url(#fade)"');
+function plus(x,y){path('M'+(x-6)+' '+y+'h12m-6 -6v12',sub,1.4)}
+function base(x,y,w,h,H,variant,opacity=1){
+s+='<g opacity="'+opacity+'">';
+const a=[x-w,y],b=[x,y-h],c=[x+w,y],d=[x,y+h],q=[x-w,y+H],r=[x+w,y+H],t=[x,y+h+H];
+let st=variant==='a'?dark:sub;
+const col=(v)=>'url(#'+(variant?variant+v:{Side:'side',Wall:'wall',Top:'cap'}[v])+')';
+poly([a,d,t,q],col('Side'),st,.9);poly([d,c,r,t],col('Wall'),st,.9);poly([a,b,c,d],col('Top'),st,1);
+path('M'+a+'L'+d+'L'+c+' M'+d+'L'+t,'white',1.3,'opacity=".68"');s+='</g>'
+}
+function wire(d,end,far){path(d,'white',8);path(d,accent,4);path(d,'#fff',1.4,'opacity=".9" stroke-dasharray="5 15" style="animation:signal 2s linear infinite"');[end,far].forEach(([x,y])=>{pt(x,y,7,'white','stroke="'+accent+'" stroke-width="3"');pt(x,y,3,accent)})}
+if(!orange){
+let X=44,Y=308,dx=56,dy=28;const xy=(c,r,z=0)=>[X+(c+r)*dx,Y+(r-c)*dy-z];
+const outline=[xy(-.65,-.65),xy(7.65,-.65),xy(7.65,3.65),xy(-.65,3.65)];
+poly(outline,accent,'none',0,'filter="url(#blur)" transform="translate(3,26)" opacity=".23"');
+for(let i of [25,12,0])poly(outline,i===0?'#d6e6ff':'none',sub,1,'transform="translate(0,'+i+')" opacity=".78"');
+for(let p of outline)path('M'+p+'v25',sub,1)
+let groups=['符号','逻辑','时间','空间'];
+for(let i=0;i<4;i++){
+let [x,y]=xy(2*i,-.65,24),b=y-74;
+path('M'+x+' '+(y+24)+'V'+b+'h-19',accent,1.25);pt(x,y+24,3.1,accent);tx(x-49,b+6,groups[i],18,ink,590);
+}
+for(let r=0;r<4;r++)for(let c=7;c>=0;c--){
+const idx=r*8+c, active=[0,4,16,11,22,28].includes(idx),cool=[2,6,9,12,13,15,17,19,20,24,26,31].includes(idx),sym='ssppddff'[c],role=c%2?'I':'E';
+let h=active?[49,26,26,26,57,26,26,26][c]:cool?32:23;if(idx===16)h=68;
+let [x,y]=xy(c,r,h),z=active?'a':cool?'ice':'';
+base(x,y,51,25.5,h,z);
+s+='<g transform="matrix(1,-.5,1,.5,'+x+','+y+')" font-family="Arial,sans-serif">';
+tx(-5,7,sym,29,active?'white':ink,620);tx(10,9,role,14,active?'white':ink,590);s+='</g>';
+if(active){for(let j=0;j<3;j++)path('M'+(x-42)+' '+(y+11+j*4)+'l16 8','#fff',1,'opacity=".74"')}
+}
+let [x,y]=xy(7.65,3.65);path('M'+x+' '+(y+25)+'l-448 224',accent,1.5);
+for(let j=0;j<5;j++){let [x,y]=xy(7.65-j*2,3.65);pt(x,y+25,3.6,accent)}
+for(let [x,y] of [[534,55],[694,114],[95,441],[439,466]])plus(x,y);
+}else{
+for(let i=0;i<3;i++){
+let x=161+212*i,y=400-i*106;let diamond=[[x-141,y],[x,y-70.5],[x+141,y],[x,y+70.5]];
+poly(diamond,accent,'none',0,'transform="translate(8,20)" opacity=".24" filter="url(#blur)"');
+}
+for(let i=2;i>=0;i--){
+let x=161+212*i,y=400-i*106;
+base(x,y,145,72.5,12,'',.93);
+for(let k=0;k<5;k++){let xx=x+22+k*16, yy=y+66-8*k;path('M'+xx+' '+yy+'l6 -3',dark,2)}
+base(x,y-24,131,65.5,12,'ice',.68);
+base(x,y-44,117,58.5,10,'',.94);
+let h=[70,78,95][i],yy=y-h-44;
+base(x,yy,104,52,h,i===2?'a':'');
+s+='<g transform="matrix(1,-.5,1,.5,'+x+','+yy+')" font-family="Arial,sans-serif">';
+tx(0,25,['x','a','7'][i],92,i===2?'#fff':ink,650);s+='</g>';
+for(let k=0;k<4;k++){let xx=x-84+k*9;path('M'+xx+' '+(yy+24+k*4.5)+'v'+(h*.38),i===2?'#ffbd7d':sub,2.5)}
+for(let k=0;k<3;k++){let xx=x+24+k*12;pt(xx,yy+56-k*6,3.5,i===2?'#ffe3a0':accent)}
+}
+wire('M116 265V217Q116 192 136 182L263 118Q292 104 306 128L333 174',[116,265],[333,174]);
+wire('M416 200L476 230Q496 240 518 229L615 181Q629 174 629 156V75',[416,200],[629,75]);
+for(let i=0;i<4;i++){let x=245+i*18,y=491-i*9;path('M'+x+' '+y+'l170 -85q10 -5 21 0l28 14q10 5 22 0l135 -67',sub,1.6);pt(x+376,y-138,3,sub)}
+for(let [x,y] of [[71,167],[243,62],[515,413],[710,280],[150,521]])plus(x,y);
+}
+return s+'</svg>'}
+const paper='A Periodic Table of Symmetry-Constrained Operations and Circuit Laws in Language Models';
+const vals=[[1,0,1,0,11,0,1,0],[1,1,0,1,110,11,1,1],[4,1,1,0,1221,110,3,1],[11,4,0,1,13420,1221,6,3]];
+const groups=['符号','逻辑','时间','空间'],roles=['生成','核对'];
+const ex=[
+['照抄代号','把 Q7 换成任何新代号，都照原样写出来。'],
+null,
+['翻转状态','启用变成停用，停用变成启用。保留原值和取反只差一个正负号。'],
+null,
+['月份往后推','三月推一个月是四月，十二月推一个月就绕回一月。12 个月份去掉共同的背景后，剩 11 个独立方向。'],
+null,
+['沿原方向输出','把一支箭头原样传下去。转动整个坐标系时，输出的箭头也跟着转。'],
+null,
+['筛出共同符号','把两个符号的特征逐项相乘，留下它们共同强调的部分，再去掉共同背景。'],
+['两个代号一样吗？','核对两张单据上的代号。把所有代号统一改名，核对结果保持不变。'],
+null,
+['两个开关状态不同吗？','一个开、一个关就算不同。两个状态一起反转，“是否不同”的判断不变。'],
+['合并两条周期信息','把两条按月份变化的信号合成一条新信号。整体挪动日历时，输出也要跟着挪。'],
+['候选月份对吗？','已知三月，核对“下个月是四月吗”。这里把候选月份也算作一个输入。'],
+['找垂直方向','输入两支不平行的箭头，按右手规则给出同时垂直于它们的方向。'],
+['比较两支箭头','把两支箭头一起转动，它们之间的夹角不变。可以用点积衡量它们有多同向。'],
+['从上下文选词','见过 A 后面跟 B，再遇到 A 时接 B。这一格还允许别的操作，下一页就看一个。'],
+['核对三个符号','看三个位置上的符号是否一致。把代号统一改名，一致性得分不变。'],
+['根据条件翻转','三个正负号相乘。后两个符号相反，就把第一个符号翻转。'],
+null,
+['合成两次移动','把三个时点组合成一次推算。例如从三月出发，按一月到二月的间隔移动，得到四月。'],
+['核对三个时点','比如看一月和三月是否围绕二月对称。三个时点一起挪一个月，判断不变。'],
+['用夹角调节方向','看前两支箭头有多同向，再用这个分数调整第三支箭头的长度和正负方向。'],
+['判断空间朝向','三支箭头张成一个立体。把整个立体旋转，它的有向体积不变。'],
+['接力查找','先比较两个名字，再用匹配得分控制后面哪条信息可以传下去。'],
+['两对是否都相符？','核对两组代号。每组各得一个匹配分数，再合并两组结果。'],
+null,
+['四个开关的奇偶性','开着的开关有奇数个还是偶数个？把四个状态同时反转，奇偶性不变。'],
+['串联周期信号','把四条日历信号合成为一条新的周期信号。13,420 是独立方向数，不能解读为月份数。'],
+['核对两段时间','比较两段月份间隔是否相符。四个日期一起平移，间隔关系不变。'],
+['组合空间转向','先用一对方向定出一支新箭头，再结合另一对方向的关系，对这支箭头进行调整。'],
+['同时检查两对方向','分别给两对箭头的同向程度打分，再把两个分数相乘。整组旋转，得分不变。']
+];
+const matrix='<div class="chem"><span></span>'+groups.map((t,i)=>'<div class="group f'+i+'">'+t+'</div>').join('')+'<div class="ord">输入</div>'+mk(8,i=>'<div class="role">'+roles[i%2]+'</div>')+vals.map((row,r)=>'<div class="ord">'+(r+1)+' 个</div>'+row.map((v,c)=>'<button class="f'+(c>>1)+(v?'':' zero')+(v>9999?' long':'')+'" aria-label="'+(r+1)+' 个输入，'+groups[c>>1]+roles[c%2]+'，独立操作数 '+v+'">'+v+'</button>').join('')).join('')+'</div>';
+page('开场',cover('NMI 研究手稿 · 语言模型可解释性','大模型里的<span>电路周期表</span>','同样是“三月”，作项目名要原样抄，作月份却能推到四月。模型怎么区分这两种规则？'),
+'先请大家想一想，如果我说“把三月往后推一个月”，你会回答四月。但如果三月是项目的名字，你一定会把它原样抄下来。同一个词，做的运算完全不同。|这篇论文关心的是，模型内部一起完成某种计算的小网络，也就是这里说的“电路”，能不能像化学元素一样，按规律排进一张表？这样一来，看到空缺，也许就能预测以前没注意到的操作。',paper+' · Cheng 等，预印本，第 1–3 页。');
+page('四类规则',topic('一张日程单，四种计算规则','模型里合作完成一项计算的小网络叫“电路”。看哪些变化不影响计算规则，就能按“对称性”给电路分组。')+
+'<div class="duo"><div class="record panel"><h3>项目日程单 <small>Q7</small></h3><div id="records">'+[['项目代号','三月','符号'],['当前状态','启用','逻辑'],['评审月份','三月','时间'],['展厅朝向','北','空间']].map(v=>'<button>'+v.map(w=>'<span>'+w+'</span>').join('')+'</button>').join('')+'</div><p class="hint">选一行，看看对应的计算规则。</p></div><div class="detail" id="field" aria-live="polite"></div></div>'+source('日程单为讲解示例。原文第 1–3 页，图 1。空间方向用平面转向举例，论文讨论三维旋转。'),
+'先看项目代号。把所有叫“三月”的项目统一改成“海鸥”，复制规则照样成立。再点“评审月份”。如果把日历上的三月和七月单独互换，月份之间的先后关系就乱了。|切到状态和朝向。前者只在两个相反的值之间切换，后者要求旋转后各个方向之间的关系不变。论文按这些不同的约束给运算分组。','第 1–2 页引言和定义，第 3 页图 1。');
+page('周期表',topic('一张表，读懂 32 个格子','行表示用几个输入，列表示遵守哪种规则，以及要写出答案还是核对答案。点选数字查看例子。')+
+'<div class="tablelayout">'+matrix+'<div id="cell" class="detail" aria-live="polite"></div></div>'+
+source('数字像调色时需要的原色数，表示独立的基本运算有几种。符号至少 5 种，月份按 12 个计算。空间列以理论推导为主。原文第 3 页表 1。'),
+'先点时间列第一行的 11。输入三月，推算下个月，这是生成。再点右下方第二行的 11。把候选四月也拿来，问它对不对，这是核对。核对比生成多一个输入，两格对应的独立方向数一样。|再点符号生成的第三行。这个 4 是一个数学预测，指有四个彼此独立的运算方向。一个格子里的规则可以由这些方向混合出来，就像三种原色能调出很多种颜色。|表里的 0 也有含义。在论文给定的表示和运算限制下，这里没有非零运算。不能据此断言真实模型不会做某种题。连续尺度问题放在表外讨论。','原文第 3 页图 1、表 1，第 10 页“Scope and Real-Network Regimes”。');
+page('新预测',topic('三个符号一定要选出一个吗？','看“3 个输入、符号生成”这一格。表里算出有 4 个独立方向，可 24 种合规的“三选一”规则加起来，也只能凑出 3 个。')+
+'<div class="duo"><div class="panel demo">'+sw('triples',['三个相同','两个相同','各不相同'],1,'切换输入组合')+'<div class="picks" id="trip" aria-live="polite"></div><div id="gateOut"></div><p class="hint">新规则要求三个都相同才写出，否则留空。</p></div><div class="detail"><div class="kicker">补上第 4 个方向</div><h3>允许模型说“这次不选”</h3><p>如果每次都得交出一个符号，就没法表达“条件不满足，什么也不写”。允许留空，刚好能补上这一项。</p><div class="highlight">4 个模型各测 2 种提示，8 组都检测到第 4 个方向。这条规则的平衡准确率为 <b>86.7%–99.3%</b>。</div></div></div>'+
+source('原文第 3–4 页引理 2、图 2、补充表 S4。每组穷举 6 种符号形成的 216 个三元组。'),
+'先给大家看 A、A、B。选重复的符号会得到 A，挑不同的那个会得到 B。怎样换挑法，结果总还是这三个输入中的某一个。现在加一个条件，只有三个都相同才写出来。|请切到“三个相同”，再切回“各不相同”。有了主动留空的选项，就出现了原先那组选择规则表达不了的方向。研究者在模型输出里也测到了这个方向。|24 种是数学枚举，模型实验抽取了 6 种确定选择规则作对照。平衡准确率将“该写”和“该留空”的正确率等权平均，避免只靠经常留空就得到高分。','第 3–4 页，图 2，第 23 页表 S4。留空由实验中的弃答标记表示。');
+const laws=[
+['生成和核对能共用什么？','先根据三月算出四月，再把这个结果和候选月份比较，就能给候选答案打分。','三月 ＋ 1 个月 ＝ 四月','给一个月份，生成下一月。再给一个候选，核对是否匹配。表里这两格都是 11。','选择与对偶定律 · 第 3–4 页，图 2'],
+['复杂任务怎样接起来？','先看哪条记录匹配，再把它的月份交给下一步。注意力机制能用匹配分数控制传过去的信息。','查到三月，再推到四月','“先查记录，再推月份”的实验中，4 个模型各做 48 题，准确率为 91.7%–95.8%。','四阶闭合定律 · 第 4–6 页，图 3、表 S2'],
+['答对了就代表懂逻辑吗？','题目只有两个符号，又给了示范时，模型有时能靠照抄答对。把负责复制的部分暂时关掉，可以检验这条捷径。','只给 A 和 B，容易照抄','关闭复制相关的归纳头后，4 个模型在少样本异或题上，正确答案相对错误答案的分数优势缩小了 17.6%–53.3%。','子群混叠定律 · 第 7 页，图 4。这里比较答案分差。'],
+['翻页以后得记住什么？','两个代号在同一页，可以比完再记“相同”。分在两页，就得先记住前一个代号，翻页后才能比。','同页 94.4%　跨页 50.0%','Qwen3-4B-Base 在 16 种符号、相同压缩条件下核对代号。换一种分页方式，准确率就接近猜测。','等变通信定律 · 第 7 页，图 4、表 S5。秩为 32，每种布局 160 例。']
+];
+page('四条规律',topic('从一格里的规则，到跨页的记忆','同一套分类还能解释模型怎样核对答案、组合运算、走捷径，以及在翻页后记住关键信息。')+sw('lawtab',['生成与核对','组合运算','复制捷径','跨页记忆'],0,'选择规律')+'<div class="inlaw" id="lawinfo" aria-live="polite"></div>',
+'生成和核对可以用同一个运算，差别是是否再拿一个候选答案来比较。接下来切到组合运算，想象用匹配结果控制一本档案中哪一条记录能往后传。|论文证明，在它限定的多线性、无环、内部只传向量的计算树里，简单两两合并到四阶时会缺一个方向。注意力把匹配分数乘到内容上，能补齐这个方向。这是关于表达能力的结论。实际模型在单次连续查两次的任务上仍会失误。|再看复制捷径。两种标签容易给模型留下照抄的机会，所以要做关掉通路的实验。最后看跨页记忆，记“是或否”比记下具体代号更省地方，这就引出下一页的缓存分配。','原文引理 2–5、图 2–4、补充表 S2、S5。四阶指参与运算的指标总数，不能简单理解成模型有四层。');
+page('缓存实验',topic('记忆空间有限，哪些信息最值得留？','模型读过的内容会留下可供回查的记录，叫作 KV 缓存。论文给需要记住身份和顺序的通路多留位置。')+
+'<div class="duo wider"><div class="panel chart"><div class="demoline"><b>平均准确率</b><span class="hint">3 个模型 · 11 项任务</span></div>'+bar('fullkv','完整缓存 · 100% 参照',77.1,'ref')+bar('ours','按电路分配',60.5,'strong')+bar('snap','对照方法 SnapKV',46.8)+'<p class="legend">每项 60 题，任务等权平均。条形均以 100% 为满刻度。</p></div><div class="detail"><div class="kicker">切换可保留的词元比例</div>'+sw('budget',['12.5%','25%','50%'],2,'保留的词元比例')+'<div id="gap" class="big" aria-live="polite"></div><div id="gaptext"></div><p class="hint">这里限制的是保留的词元数量。实际显存和推理速度还要另测。</p></div></div>'+source('原文第 8 页第 6 节、第 9 页图 5、补充表 S7。参照组始终保留完整缓存。'),
+'模型读长文时，会留下许多便于回查的记录。像人做读书笔记一样，遇到十几个项目代号得写详细些，遇到开关状态可能只要记一个勾。作者先用小测试判断各组电路擅长什么，再分配有限的缓存，无需重新训练。|默认看一半预算。完整缓存平均 77.1%，SnapKV 是 46.8%，按电路分配是 60.5%。相对 SnapKV 多 13.7 个百分点，仍比完整缓存少 16.6 个百分点。可以点 25% 和 12.5% 看预算更紧时的结果。|这个平均数包括 9 项长程任务和 2 项短知识任务。优势并非逐项成立。例如半预算下，Tracking-3 的结果是 28.3%，SnapKV 为 32.2%。','图 5d、表 S7。模型为 Qwen3-4B-Base、Qwen3-8B-Base 和 Llama-3.1-8B-Instruct。');
+page('小结','<div class="take"><div><div class="eyebrow">回到最初的问题</div><h2 style="margin-top:.52em">同一个“三月”，<br><em>规则决定算法。</em></h2><p class="lead">项目代号可以随意改名，月份却要保持先后顺序。抓住这种差别，就能预测还缺哪些运算。</p></div><div>'+point('这张表能做什么？','按规则、输入数和输出方式分类，再用实验寻找此前漏掉的运算。')+point('能用在哪里？','按任务需要分配缓存。半数词元预算下，平均准确率比 SnapKV 高 13.7 个百分点。')+point('证据到哪里为止？','主要干预实验集中在符号、逻辑和时间。32 格是理论分类，空间类仍以推导为主。')+'</div></div><div class="bib"><b>'+paper+'</b><br>Ke Cheng, Xin Xu, Yixiao Chen, Yuan Wang, Yue Liu, Jun Zhang, Jie Jiang &amp; Zhouchen Lin · NMI 预印手稿</div>',
+'如果只记一件事，请记住研究者是先用规则算出“应该还有什么”，再进模型里找证据。三个符号都相同时才写出，就是一个例子。最后还把不同运算的记忆需求用到了缓存分配上。|如果有人问“模型里面真的摆着一张表吗”，可以回答，这张表是研究者整理计算规律的工具。不同操作可以共用同一批网络部件，一个格子也可能需要多个部件合作。|接下来可以把镜头拉近，看其中一种很常见的运算，模型怎么从前文找到正确的内容，又怎样把它接到下一步。','第 9–10 页讨论与适用范围。');
+function init(){
+const field=[['符号 · 允许统一改名','把项目代号抄到下一张表。','三月','代号改成“海鸥”，答案也跟着改成“海鸥”。复制规则始终一样。'],['逻辑 · 两种状态互换','把当前状态反过来。','停用','启用变停用，停用变启用。连续翻转两次，就会回到最初的状态。'],['时间 · 保持循环顺序','评审推迟一个月，会在哪个月？','四月','三月后面是四月，十二月后面是一月。这里得保留月份在日历上的顺序。'],['空间 · 保持方向关系','展厅朝北，向右转 90° 后朝哪？','东','如果从东出发，同样右转 90° 就会朝南。起点转了，结果也要跟着转。']];
+bind('records',i=>{let [a,b,c,d]=field[i];$('#field').innerHTML='<span class="kicker">'+a+'</span><h3>'+b+'</h3><div id="answer">'+c+'</div><p>'+d+'</p>'});
+const cs=all('.chem button');function show(i){cs.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));let r=i>>3,c=i%8,g=c>>1,n=vals[r][c],e=ex[i]||['为什么是 0？','在这套表示和对称约束下，这一格只允许零输出。换一种表示、增加输入或组合多个步骤，能做的事也会改变。'];$('#cell').className='detail f'+g;$('#cell').innerHTML='<div class="kicker">'+(r+1)+' 个输入 · '+groups[g]+' · '+roles[c%2]+'　'+(r+1)+'.'+'spdf'[g]+(c%2?'I':'E')+'</div><h3><b>'+n.toLocaleString('en-US')+'</b> 个独立方向</h3><strong>'+e[0]+'</strong><p>'+e[1]+'</p>'}
+cs.forEach((b,i)=>b.onclick=()=>show(i));show(16);
+bind('triples',i=>{$('#trip').innerHTML=Array.from(['AAA','AAB','ABC'][i]).map(c=>'<span class="tile">'+c+'</span>').join('');$('#gateOut').textContent=i===0?'三个都是 A，写出 A。':'没有全部相同，留空。'},1);
+bind('lawtab',i=>{let [t,d,s,r,e]=laws[i];$('#lawinfo').innerHTML='<div class="detail"><h3>'+t+'</h3><p>'+d+'</p>'+source(e)+'</div><div class="panel"><div class="kicker">举个例子</div><div class="sketch">'+s+'</div><p>'+r+'</p></div>'});
+bind('budget',i=>{let a=[38,41.7,60.5][i],b=[30,30.4,46.8][i];updateBar('ours',a);updateBar('snap',b);$('#gap').textContent='+'+(a-b).toFixed(1)+' 个百分点';$('#gaptext').innerHTML='<p>与相同预算的 SnapKV 相比，按电路分配的平均准确率更高。与完整缓存还差 <b>'+(77.1-a).toFixed(1)+' 个百分点</b>。</p>'},2);
+}const main=$('main'),dlg=$('#drawer');
+main.innerHTML=pages.map((p,i)=>'<section class="'+(i===0?'cover':'')+'" aria-label="'+p.tab+'" hidden>'+p.body+'</section>').join('');
+$('nav').innerHTML=pages.map((p,i)=>'<button data-nav="'+i+'">'+p.tab+'</button>').join('');
+$('#track').innerHTML=pages.map((p,i)=>'<button aria-label="第 '+(i+1)+' 页，'+p.tab+'" title="'+p.tab+'" data-nav="'+i+'"></button>').join('');
+$('#chapterslist').innerHTML=pages.map((p,i)=>'<button data-nav="'+i+'"><span class="mono">'+pad(i+1)+'</span>'+p.tab+'</button>').join('');
+$('#total').textContent=pad(pages.length);$('#close').innerHTML=ico('close');$('#notes').innerHTML=ico('note')+'<span>讲稿</span>';$('#notes').setAttribute('aria-label','打开本页讲稿');$('.keyhint').innerHTML=ico('keys')+'左右键翻页';$('#chapters').innerHTML=ico('menu');
+let current=0;
+function go(i){
+if(i<0||i>=pages.length)return;
+if(dlg.open)dlg.close();current=i;all('section').forEach((x,k)=>x.hidden=k!==i);main.scrollTop=0;main.scrollLeft=0;
+all('[data-nav]').forEach(b=>{const n=+b.dataset.nav;if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('done',n<=i)});
+$('#number').textContent=pad(i+1);$('#next').textContent=i===pages.length-1?'回到封面':'下一页';$('#prev').disabled=i===0;
+try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+}
+function panel(notes=true){let p=pages[current];$('#dialogtitle').textContent=notes?'讲稿 · '+p.tab:'章节目录';$('#chapterslist').hidden=notes;$('#notesbody').hidden=!notes;
+if(notes)$('#notesbody').innerHTML=p.notes.split('|').map(t=>'<p>'+t+'</p>').join('')+'<p class="hint">'+p.src+'</p>';
+dlg.showModal();dlg.scrollTop=0}
+$('#notes').onclick=()=>panel();$('#chapters').onclick=()=>panel(false);$('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}};
+all('[data-nav]').forEach(x=>x.onclick=()=>go(Number(x.dataset.nav)));
+$('#start').onclick=()=>go(1);$('#home').onclick=()=>go(0);$('#next').onclick=()=>go((current+1)%pages.length);$('#prev').onclick=()=>go(current-1);
+function fullBtn(){let yes=document.fullscreenElement||document.webkitFullscreenElement;let b=$('#full');b.innerHTML=ico(yes?'small':'full');b.title=(yes?'退出全屏':'全屏')+'（F）';b.setAttribute('aria-label',yes?'退出全屏':'全屏')}
+async function fullscreen(){try{let d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)await (d.exitFullscreen||d.webkitExitFullscreen).call(d);else await (e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(error){$('#dialogtitle').textContent='浏览器全屏';$('#chapterslist').hidden=true;$('#notesbody').hidden=false;$('#notesbody').innerHTML='<p>当前预览限制了全屏。请用浏览器单独打开网页，或使用浏览器菜单中的全屏选项。</p>';dlg.showModal()}}
+if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$('#full').hidden=true;
+$('#full').onclick=fullscreen;document.addEventListener('fullscreenchange',fullBtn);document.addEventListener('webkitfullscreenchange',fullBtn);fullBtn();
+document.addEventListener('keydown',e=>{
+if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('select,input,textarea'))return;
+let k=e.key;if(dlg.open){if(k==='n'||k==='N')dlg.close();return}
+if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();go(current+1)}
+else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(current-1)}
+else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(pages.length-1)}
+else if(k.toLowerCase()==='n'){panel()}else if(k.toLowerCase()==='f'){fullscreen()}
+});
+let touch;main.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.scroll,button,select')?e.touches[0]:null},{passive:true});
+main.addEventListener('touchend',e=>{if(!touch)return;let x=e.changedTouches[0].screenX-touch.screenX,y=e.changedTouches[0].screenY-touch.screenY;if(Math.abs(x)>60&&Math.abs(x)>1.8*Math.abs(y))go(current+(x<0?1:-1));touch=null},{passive:true});
+init();function route(){let a=parseInt(location.hash.slice(1),10);go(a>=1&&a<=pages.length?a-1:0)}route();window.addEventListener('hashchange',route);
+</script></body></html>
